@@ -1,0 +1,11 @@
+packages:
+  - "client"
+  - "server"
+  - "shared"
+
+# pnpm 12 requires explicit opt-in for packages that run postinstall build scripts.
+# esbuild and lightningcss compile native binaries; without this they are blocked.
+allowBuilds:
+  esbuild: true
+  lightningcss: true
+  "@tailwindcss/oxide": true

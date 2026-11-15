@@ -1,0 +1,12 @@
+{
+  "name": "technoryn",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently \"pnpm --filter @technoryn/server dev\" \"pnpm --filter @technoryn/client dev\"",
+    "build": "pnpm --filter @technoryn/server build && pnpm --filter @technoryn/client build"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

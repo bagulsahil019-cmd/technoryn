@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+/* ── Design Tokens ───────────────────────────────────────────
+   Single source of truth for the Technoryn visual system.
+   All components reference these variables — never raw values.
+   ─────────────────────────────────────────────────────────── */
+@layer base {
+  :root {
+    /* Colour */
+    --color-bg:              #FFFFFF;
+    --color-surface:         #F7F7F8;
+    --color-border:          #E2E2E5;
+    --color-text-primary:    #111112;
+    --color-text-secondary:  #6B6B78;
+    --color-text-muted:      #9999A5;
+    --color-accent:          #1A56DB;
+    --color-accent-hover:    #1446C0;
+    --color-success-bg:      #F0FDF4;
+    --color-success-text:    #166534;
+    --color-warn-bg:         #FFFBEB;
+    --color-warn-text:       #92400E;
+
+    /* Typography */
+    --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+    --font-mono: "Inter Mono", "Fira Code", "Cascadia Code", monospace;
+
+    /* Border radius */
+    --radius-sm: 2px;
+    --radius-md: 4px;
+    --radius-lg: 8px;
+  }
+
+  /* Base typography reset */
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-bg);
+    color: var(--color-text-primary);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Spec values always use mono — numbers should align */
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  /* Consistent focus outline — accessibility requirement */
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
