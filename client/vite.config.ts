@@ -1,15 +1,19 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import path from "path";
+import { fileURLToPath, URL } from "node:url";
+
+// fileURLToPath converts the file:// URL from import.meta.url into a
+// proper OS-native path, handling spaces and special characters on Windows.
+const src = fileURLToPath(new URL("./src", import.meta.url));
+const shared = fileURLToPath(new URL("../shared/src/index.ts", import.meta.url));
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
-      // Map the shared package for Vite (bypasses node_modules resolution)
-      "@technoryn/shared": path.resolve(__dirname, "../shared/src/index.ts"),
+      "@": src,
+      "@technoryn/shared": shared,
     },
   },
   server: {

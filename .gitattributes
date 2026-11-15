@@ -1,0 +1,4 @@
+# Normalize line endings to LF on all platforms.
+# This prevents the CRLF warnings on Windows.
+* text=auto eol=lf
+*.bat text eol=crlf
