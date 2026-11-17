@@ -1,5 +1,8 @@
 import { Request, Response } from "express";
+import { getAllBrands } from "../services/brand.service";
 
+// GET /api/v1/brands
 export async function list(_req: Request, res: Response): Promise<void> {
-  res.status(501).json({ error: { code: "NOT_IMPLEMENTED", message: "Phase 3" } });
+  const brands = await getAllBrands();
+  res.json({ data: brands });
 }

@@ -1,4 +1,6 @@
-import "dotenv/config";
+// --env-file ../.env is passed via the dev script (Node 20.6+), so
+// process.env is populated before this module loads in development.
+// For production, set env vars in the host environment (Railway, etc.).
 import express from "express";
 import cors from "cors";
 import { errorMiddleware } from "./middleware/error";
@@ -11,7 +13,7 @@ const app = express();
 const PORT = process.env.PORT ?? 3001;
 
 // ── Middleware ────────────────────────────────────────────
-app.use(cors({ origin: "http://localhost:5173" }));
+app.use(cors({ origin: process.env.CLIENT_ORIGIN ?? "http://localhost:5173" }));
 app.use(express.json());
 
 // ── Routes ────────────────────────────────────────────────
@@ -29,7 +31,8 @@ app.get("/health", (_req, res) => {
 app.use(errorMiddleware);
 
 app.listen(PORT, () => {
-  console.log(`✓ Technoryn API running on http://localhost:${PORT}`);
+  console.log(`✓ Technoryn API  →  http://localhost:${PORT}`);
+  console.log(`  Supabase URL   →  ${process.env.SUPABASE_URL ?? "(not set)"}`);
 });
 
 export default app;
