@@ -146,7 +146,10 @@ export default function FilterSidebar({ onCloseMobile }: FilterSidebarProps) {
           </label>
           <form onSubmit={applySearch} className="flex gap-1.5">
             <input
+              id="sidebar-search"
+              name="q"
               type="text"
+              aria-label="Filter by keyword"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="e.g. XPS, MacBook..."
@@ -215,7 +218,10 @@ export default function FilterSidebar({ onCloseMobile }: FilterSidebarProps) {
           <form onSubmit={applyPriceFilter} className="space-y-2">
             <div className="flex items-center gap-2">
               <input
+                id="price-min"
+                name="price_min"
                 type="number"
+                aria-label="Minimum price in US dollars"
                 placeholder={optionsData?.data.priceRange.min ? `$${optionsData.data.priceRange.min}` : "Min"}
                 value={priceMinInput}
                 onChange={(e) => setPriceMinInput(e.target.value)}
@@ -223,7 +229,10 @@ export default function FilterSidebar({ onCloseMobile }: FilterSidebarProps) {
               />
               <span className="text-[#9999A5] text-xs">–</span>
               <input
+                id="price-max"
+                name="price_max"
                 type="number"
+                aria-label="Maximum price in US dollars"
                 placeholder={optionsData?.data.priceRange.max ? `$${optionsData.data.priceRange.max}` : "Max"}
                 value={priceMaxInput}
                 onChange={(e) => setPriceMaxInput(e.target.value)}

@@ -10,6 +10,24 @@ interface CompareTableProps {
   canAddMore?: boolean;
 }
 
+// Strict advantage calculation: returns true ONLY if the current item is
+// uniquely the best (not tied with competitors, and values are not all identical).
+function hasStrictAdvantage(
+  values: (number | null | undefined)[],
+  currentValue: number | null | undefined,
+  mode: "max" | "min"
+): boolean {
+  if (currentValue === null || currentValue === undefined) return false;
+  const valid = values.filter((v): v is number => v !== null && v !== undefined);
+  if (valid.length < 2) return false;
+  const allSame = valid.every((v) => v === valid[0]);
+  if (allSame) return false;
+
+  const target = mode === "max" ? Math.max(...valid) : Math.min(...valid);
+  if (currentValue !== target) return false;
+  return valid.filter((v) => v === target).length === 1;
+}
+
 export default function CompareTable({
   laptops,
   onRemove,
@@ -29,12 +47,12 @@ export default function CompareTable({
           getValue: (l: LaptopDetail) =>
             l.priceUsd ? `$${l.priceUsd.toLocaleString()}` : "Varies",
           isMono: true,
-          isHighlight: (l: LaptopDetail) => {
-            const prices = laptops
-              .map((item) => item.priceUsd)
-              .filter((p): p is number => p !== null);
-            return prices.length > 1 && l.priceUsd === Math.min(...prices);
-          },
+          isHighlight: (l: LaptopDetail) =>
+            hasStrictAdvantage(
+              laptops.map((i) => i.priceUsd),
+              l.priceUsd,
+              "min"
+            ),
         },
         { label: "Release Year", getValue: (l: LaptopDetail) => l.releaseYear },
         { label: "Form Factor", getValue: (l: LaptopDetail) => l.formFactor },
@@ -50,10 +68,12 @@ export default function CompareTable({
           label: "Core Count",
           getValue: (l: LaptopDetail) => `${l.specs.cpuCores} Cores`,
           isMono: true,
-          isHighlight: (l: LaptopDetail) => {
-            const cores = laptops.map((item) => item.specs.cpuCores);
-            return cores.length > 1 && l.specs.cpuCores === Math.max(...cores);
-          },
+          isHighlight: (l: LaptopDetail) =>
+            hasStrictAdvantage(
+              laptops.map((i) => i.specs.cpuCores),
+              l.specs.cpuCores,
+              "max"
+            ),
         },
         {
           label: "Clock Speeds",
@@ -73,7 +93,11 @@ export default function CompareTable({
           label: "GPU Architecture",
           getValue: (l: LaptopDetail) =>
             l.specs.gpuType === "dedicated" ? "Dedicated GPU" : "Integrated Graphics",
-          isHighlight: (l: LaptopDetail) => l.specs.gpuType === "dedicated",
+          isHighlight: (l: LaptopDetail) => {
+            const dedicatedCount = laptops.filter((i) => i.specs.gpuType === "dedicated").length;
+            // Only highlight if this model has dedicated and not ALL models have dedicated
+            return l.specs.gpuType === "dedicated" && dedicatedCount < laptops.length;
+          },
         },
         {
           label: "GPU Model",
@@ -85,6 +109,12 @@ export default function CompareTable({
           getValue: (l: LaptopDetail) =>
             l.specs.vramGb ? `${l.specs.vramGb} GB GDDR6` : "Shared RAM",
           isMono: true,
+          isHighlight: (l: LaptopDetail) =>
+            hasStrictAdvantage(
+              laptops.map((i) => i.specs.vramGb),
+              l.specs.vramGb,
+              "max"
+            ),
         },
       ],
     },
@@ -96,10 +126,12 @@ export default function CompareTable({
           label: "RAM Capacity",
           getValue: (l: LaptopDetail) => `${l.specs.ramGb} GB`,
           isMono: true,
-          isHighlight: (l: LaptopDetail) => {
-            const rams = laptops.map((item) => item.specs.ramGb);
-            return rams.length > 1 && l.specs.ramGb === Math.max(...rams);
-          },
+          isHighlight: (l: LaptopDetail) =>
+            hasStrictAdvantage(
+              laptops.map((i) => i.specs.ramGb),
+              l.specs.ramGb,
+              "max"
+            ),
         },
         { label: "RAM Type", getValue: (l: LaptopDetail) => l.specs.ramType },
         {
@@ -109,6 +141,12 @@ export default function CompareTable({
               ? `${l.specs.storageGb / 1000} TB ${l.specs.storageType}`
               : `${l.specs.storageGb} GB ${l.specs.storageType}`,
           isMono: true,
+          isHighlight: (l: LaptopDetail) =>
+            hasStrictAdvantage(
+              laptops.map((i) => i.specs.storageGb),
+              l.specs.storageGb,
+              "max"
+            ),
         },
       ],
     },
@@ -126,15 +164,25 @@ export default function CompareTable({
           getValue: (l: LaptopDetail) =>
             `${l.specs.displayResolutionW} × ${l.specs.displayResolutionH}`,
           isMono: true,
+          isHighlight: (l: LaptopDetail) => {
+            const pixels = laptops.map((i) => i.specs.displayResolutionW * i.specs.displayResolutionH);
+            return hasStrictAdvantage(
+              pixels,
+              l.specs.displayResolutionW * l.specs.displayResolutionH,
+              "max"
+            );
+          },
         },
         {
           label: "Refresh Rate",
           getValue: (l: LaptopDetail) => `${l.specs.displayRefreshHz} Hz`,
           isMono: true,
-          isHighlight: (l: LaptopDetail) => {
-            const hzs = laptops.map((item) => item.specs.displayRefreshHz);
-            return hzs.length > 1 && l.specs.displayRefreshHz === Math.max(...hzs);
-          },
+          isHighlight: (l: LaptopDetail) =>
+            hasStrictAdvantage(
+              laptops.map((i) => i.specs.displayRefreshHz),
+              l.specs.displayRefreshHz,
+              "max"
+            ),
         },
         { label: "Panel Technology", getValue: (l: LaptopDetail) => l.specs.displayPanelType || "IPS" },
         { label: "Touchscreen", getValue: (l: LaptopDetail) => (l.specs.displayTouch ? "Yes" : "No") },
@@ -149,24 +197,24 @@ export default function CompareTable({
           getValue: (l: LaptopDetail) =>
             l.specs.weightKg ? `${l.specs.weightKg} kg` : "N/A",
           isMono: true,
-          isHighlight: (l: LaptopDetail) => {
-            const weights = laptops
-              .map((item) => item.specs.weightKg)
-              .filter((w): w is number => w !== null);
-            return weights.length > 1 && l.specs.weightKg === Math.min(...weights);
-          },
+          isHighlight: (l: LaptopDetail) =>
+            hasStrictAdvantage(
+              laptops.map((i) => i.specs.weightKg),
+              l.specs.weightKg,
+              "min"
+            ),
         },
         {
           label: "Battery",
           getValue: (l: LaptopDetail) =>
             l.specs.batteryWh ? `${l.specs.batteryWh} Wh` : "N/A",
           isMono: true,
-          isHighlight: (l: LaptopDetail) => {
-            const whs = laptops
-              .map((item) => item.specs.batteryWh)
-              .filter((w): w is number => w !== null);
-            return whs.length > 1 && l.specs.batteryWh === Math.max(...whs);
-          },
+          isHighlight: (l: LaptopDetail) =>
+            hasStrictAdvantage(
+              laptops.map((i) => i.specs.batteryWh),
+              l.specs.batteryWh,
+              "max"
+            ),
         },
         {
           label: "Ports Summary",

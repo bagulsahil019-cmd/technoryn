@@ -205,10 +205,22 @@ export default function LaptopDetailPage() {
 
       {/* Main Spec Matrix */}
       <div className="mb-14">
-        <h2 className="text-lg font-bold tracking-tight text-[#111112] mb-4">
-          Complete Technical Specifications
-        </h2>
+        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between mb-4 gap-2">
+          <h2 className="text-lg font-bold tracking-tight text-[#111112]">
+            Complete Technical Specifications
+          </h2>
+          <span className="text-xs text-[#6B6B78]">
+            Source: Official OEM technical documentation & whitepapers
+          </span>
+        </div>
         <SpecTable specs={laptop.specs} />
+
+        <div className="mt-4 p-3.5 bg-[#F7F7F8] border border-[#E2E2E5] rounded-[3px] text-xs text-[#6B6B78] flex items-start gap-2">
+          <span className="text-[#1A56DB] font-bold">ℹ</span>
+          <span>
+            <strong>Data Integrity Notice:</strong> Specifications represent manufacturer baseline configurations for model year {laptop.releaseYear}. Metrics like battery runtimes, thermals, and regional port allocations may vary by SKU and retail market.
+          </span>
+        </div>
       </div>
 
       {/* Related Laptops */}

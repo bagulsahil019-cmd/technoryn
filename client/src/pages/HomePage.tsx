@@ -84,7 +84,10 @@ export default function HomePage() {
         <form onSubmit={handleSearch} className="mt-8 flex flex-col sm:flex-row gap-2 max-w-xl">
           <div className="relative flex-1">
             <input
+              id="home-search"
+              name="q"
               type="text"
+              aria-label="Search hardware by model, brand, processor"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search model, brand, processor (e.g. XPS, M3, RTX 4060)..."
