@@ -41,6 +41,29 @@ interface ListingViewRow {
   category_slugs: string[] | null;
 }
 
+// Row returned from direct laptops table query
+interface DirectLaptopRow {
+  id: string;
+  slug: string;
+  model_name: string;
+  series: string | null;
+  release_year: number;
+  price_usd: string | number | null;
+  form_factor: string;
+  status: string;
+  brand: { id: string; slug: string; name: string } | null;
+  specs: {
+    cpu_brand: string;
+    cpu_model: string;
+    ram_gb: number;
+    storage_gb: number;
+    display_inches: string | number;
+    gpu_type: string;
+  } | null;
+  images: { url: string; alt_text: string; is_primary: boolean }[];
+  categories: { category: { slug: string } | null }[];
+}
+
 // Row returned from the full laptop detail join
 interface DetailRow {
   id: string;
@@ -92,6 +115,32 @@ function viewRowToSummary(row: ListingViewRow): LaptopSummary {
       gpuType: row.gpu_type as "integrated" | "dedicated",
     },
     categories: row.category_slugs ?? [],
+  };
+}
+
+function directRowToSummary(row: DirectLaptopRow): LaptopSummary {
+  const primaryImg = row.images?.find((img) => img.is_primary) ?? row.images?.[0] ?? null;
+  return {
+    id: row.id,
+    slug: row.slug,
+    modelName: row.model_name,
+    series: row.series,
+    brand: row.brand ?? { id: "", slug: "", name: "Unknown" },
+    releaseYear: row.release_year,
+    priceUsd: row.price_usd ? Number(row.price_usd) : null,
+    formFactor: row.form_factor,
+    status: row.status as LaptopSummary["status"],
+    primaryImage: primaryImg ? { url: primaryImg.url, altText: primaryImg.alt_text ?? "" } : null,
+    specs: {
+      cpuModel: row.specs?.cpu_model ?? "Unknown",
+      ramGb: row.specs?.ram_gb ?? 0,
+      storageGb: row.specs?.storage_gb ?? 0,
+      displayInches: row.specs?.display_inches ? Number(row.specs.display_inches) : 0,
+      gpuType: (row.specs?.gpu_type as "integrated" | "dedicated") ?? "integrated",
+    },
+    categories: (row.categories ?? [])
+      .map((c) => c.category?.slug)
+      .filter((s): s is string => Boolean(s)),
   };
 }
 
@@ -158,6 +207,87 @@ function detailRowToFull(row: DetailRow): LaptopDetail {
   };
 }
 
+// ── Direct table fallback query ───────────────────────────────────────────────
+async function queryLaptopsDirect(
+  filters: LaptopListQuery
+): Promise<PaginatedResponse<LaptopSummary>> {
+  const { page, limit, sort, q, brand, price_min, price_max } = filters;
+
+  let query = db
+    .from("laptops")
+    .select(`
+      id, slug, model_name, series, release_year, price_usd, form_factor, status,
+      brand:brands!inner(id, slug, name),
+      specs:laptop_specs!inner(
+        cpu_brand, cpu_model, ram_gb, storage_gb,
+        display_inches, display_refresh_hz, display_panel_type,
+        gpu_type, gpu_model, vram_gb, weight_kg
+      ),
+      images:laptop_images(url, alt_text, is_primary),
+      categories:laptop_categories(category:categories(slug))
+    `, { count: "exact" })
+    .eq("status", "available");
+
+  if (q) {
+    const term = q.trim();
+    query = query.or(`model_name.ilike.%${term}%,series.ilike.%${term}%`);
+  }
+
+  if (brand) {
+    const slugs = brand.split(",").map((s) => s.trim()).filter(Boolean);
+    if (slugs.length > 0) query = query.in("brand.slug", slugs);
+  }
+
+  if (price_min !== undefined) query = query.gte("price_usd", price_min);
+  if (price_max !== undefined) query = query.lte("price_usd", price_max);
+
+  const sortConfig: Record<string, { column: string; ascending: boolean }> = {
+    price_asc: { column: "price_usd", ascending: true },
+    price_desc: { column: "price_usd", ascending: false },
+    name_asc: { column: "model_name", ascending: true },
+    release_year_desc: { column: "release_year", ascending: false },
+  };
+  const { column, ascending } = sortConfig[sort];
+  query = query.order(column, { ascending, nullsFirst: false });
+
+  const offset = (page - 1) * limit;
+  query = query.range(offset, offset + limit - 1);
+
+  const { data, error, count } = await query;
+  if (error) throw new AppError(500, "DB_ERROR", error.message);
+
+  let results = (data as unknown as DirectLaptopRow[]).map(directRowToSummary);
+
+  // Client-side in-memory filter for deep nested fields when using fallback
+  if (filters.category) {
+    const cats = filters.category.split(",").map((s) => s.trim()).filter(Boolean);
+    results = results.filter((item) => cats.some((c) => item.categories.includes(c)));
+  }
+  if (filters.ram_min !== undefined) {
+    results = results.filter((item) => item.specs.ramGb >= filters.ram_min!);
+  }
+  if (filters.gpu_type) {
+    results = results.filter((item) => item.specs.gpuType === filters.gpu_type);
+  }
+  if (filters.display_min !== undefined) {
+    results = results.filter((item) => item.specs.displayInches >= filters.display_min!);
+  }
+  if (filters.display_max !== undefined) {
+    results = results.filter((item) => item.specs.displayInches <= filters.display_max!);
+  }
+
+  const total = count ?? results.length;
+  return {
+    data: results,
+    meta: {
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    },
+  };
+}
+
 // ── Service functions ─────────────────────────────────────────────────────────
 
 export async function getLaptops(
@@ -166,74 +296,70 @@ export async function getLaptops(
   const { page, limit, sort, q, brand, category, price_min, price_max,
           ram_min, gpu_type, display_min, display_max } = filters;
 
-  // Start from the flat listing view — all columns available for filtering
-  let query = db
-    .from("laptop_listing_view")
-    .select("*", { count: "exact" })
-    .eq("status", "available");
+  // Attempt using the optimized database view first
+  try {
+    let query = db
+      .from("laptop_listing_view")
+      .select("*", { count: "exact" })
+      .eq("status", "available");
 
-  // ── Text search across model name, brand, CPU ─────────────────────────────
-  if (q) {
-    const term = q.trim();
-    query = query.or(
-      `model_name.ilike.%${term}%,brand_name.ilike.%${term}%,cpu_model.ilike.%${term}%`
-    );
+    if (q) {
+      const term = q.trim();
+      query = query.or(
+        `model_name.ilike.%${term}%,brand_name.ilike.%${term}%,cpu_model.ilike.%${term}%`
+      );
+    }
+
+    if (brand) {
+      const slugs = brand.split(",").map((s) => s.trim()).filter(Boolean);
+      if (slugs.length > 0) query = query.in("brand_slug", slugs);
+    }
+
+    if (category) {
+      const cats = category.split(",").map((s) => s.trim()).filter(Boolean);
+      if (cats.length > 0) query = query.overlaps("category_slugs", cats);
+    }
+
+    if (price_min !== undefined) query = query.gte("price_usd", price_min);
+    if (price_max !== undefined) query = query.lte("price_usd", price_max);
+    if (ram_min !== undefined) query = query.gte("ram_gb", ram_min);
+    if (gpu_type) query = query.eq("gpu_type", gpu_type);
+    if (display_min !== undefined) query = query.gte("display_inches", display_min);
+    if (display_max !== undefined) query = query.lte("display_inches", display_max);
+
+    const sortConfig: Record<string, { column: string; ascending: boolean }> = {
+      price_asc: { column: "price_usd", ascending: true },
+      price_desc: { column: "price_usd", ascending: false },
+      name_asc: { column: "model_name", ascending: true },
+      release_year_desc: { column: "release_year", ascending: false },
+    };
+    const { column, ascending } = sortConfig[sort];
+    query = query.order(column, { ascending, nullsFirst: false });
+
+    const offset = (page - 1) * limit;
+    query = query.range(offset, offset + limit - 1);
+
+    const { data, error, count } = await query;
+
+    if (error) {
+      // If view is missing or error occurs, fall back to direct relational query
+      return await queryLaptopsDirect(filters);
+    }
+
+    const total = count ?? 0;
+    return {
+      data: (data as unknown as ListingViewRow[]).map(viewRowToSummary),
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  } catch (err) {
+    if (err instanceof AppError) throw err;
+    return await queryLaptopsDirect(filters);
   }
-
-  // ── Brand filter (comma-separated slugs → IN clause) ─────────────────────
-  if (brand) {
-    const slugs = brand.split(",").map((s) => s.trim()).filter(Boolean);
-    if (slugs.length > 0) query = query.in("brand_slug", slugs);
-  }
-
-  // ── Category filter (overlap: laptop has at least one of the given cats) ──
-  if (category) {
-    const cats = category.split(",").map((s) => s.trim()).filter(Boolean);
-    if (cats.length > 0) query = query.overlaps("category_slugs", cats);
-  }
-
-  // ── Price range ───────────────────────────────────────────────────────────
-  if (price_min !== undefined) query = query.gte("price_usd", price_min);
-  if (price_max !== undefined) query = query.lte("price_usd", price_max);
-
-  // ── RAM ───────────────────────────────────────────────────────────────────
-  if (ram_min !== undefined) query = query.gte("ram_gb", ram_min);
-
-  // ── GPU type ──────────────────────────────────────────────────────────────
-  if (gpu_type) query = query.eq("gpu_type", gpu_type);
-
-  // ── Display size ──────────────────────────────────────────────────────────
-  if (display_min !== undefined) query = query.gte("display_inches", display_min);
-  if (display_max !== undefined) query = query.lte("display_inches", display_max);
-
-  // ── Sorting ───────────────────────────────────────────────────────────────
-  const sortConfig: Record<string, { column: string; ascending: boolean }> = {
-    price_asc:          { column: "price_usd",    ascending: true  },
-    price_desc:         { column: "price_usd",    ascending: false },
-    name_asc:           { column: "model_name",   ascending: true  },
-    release_year_desc:  { column: "release_year", ascending: false },
-  };
-  const { column, ascending } = sortConfig[sort];
-  query = query.order(column, { ascending, nullsFirst: false });
-
-  // ── Pagination ────────────────────────────────────────────────────────────
-  const offset = (page - 1) * limit;
-  query = query.range(offset, offset + limit - 1);
-
-  const { data, error, count } = await query;
-
-  if (error) throw new AppError(500, "DB_ERROR", error.message);
-
-  const total = count ?? 0;
-  return {
-    data: (data as unknown as ListingViewRow[]).map(viewRowToSummary),
-    meta: {
-      total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit),
-    },
-  };
 }
 
 export async function getLaptopBySlug(slug: string): Promise<LaptopDetail> {
@@ -296,7 +422,6 @@ export async function getLaptopsForCompare(slugs: string[]): Promise<LaptopDetai
     throw new AppError(404, "NOT_FOUND", "No laptops found for the given slugs.");
   }
 
-  // Return in the same order the slugs were requested
   const map = new Map(
     (data as unknown as DetailRow[]).map((r) => [r.slug, detailRowToFull(r)])
   );
