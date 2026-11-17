@@ -1,18 +1,17 @@
 import { Outlet } from "react-router-dom";
 import Header from "./Header";
 import Footer from "./Footer";
+import CompareBar from "./CompareBar";
 
-// Layout wraps every page. The <Outlet /> is where the
-// active page component renders. Header and Footer appear
-// on all pages without re-mounting on navigation.
 export default function Layout() {
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col bg-[#FFFFFF] text-[#111112]">
       <Header />
-      <main className="flex-1">
+      <main className="flex-1 pb-16">
         <Outlet />
       </main>
       <Footer />
+      <CompareBar />
     </div>
   );
 }
