@@ -42,7 +42,10 @@ export async function getFilterOptions(): Promise<FilterOptions> {
     .select("price_usd, specs:laptop_specs(display_inches, ram_gb)")
     .eq("status", "available");
 
-  if (directError) throw new AppError(500, "DB_ERROR", directError.message);
+  if (directError) {
+    console.error("[FilterService] DB error:", directError);
+    throw new AppError(500, "DB_ERROR", "Failed to load filter options.");
+  }
 
   const directRows = (directData ?? []) as unknown as {
     price_usd: string | number | null;

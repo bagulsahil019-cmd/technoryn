@@ -6,6 +6,7 @@ import type {
   LaptopDetail,
   LaptopSpecs,
   LaptopImage,
+  LaptopSource,
   Brand,
   PaginatedResponse,
 } from "@technoryn/shared";
@@ -59,6 +60,7 @@ interface DirectLaptopRow {
     storage_gb: number;
     display_inches: string | number;
     gpu_type: string;
+    gpu_model?: string | null;
   } | null;
   images: { url: string; alt_text: string; is_primary: boolean }[];
   categories: { category: { slug: string } | null }[];
@@ -207,6 +209,39 @@ function detailRowToFull(row: DetailRow): LaptopDetail {
   };
 }
 
+import { EXPANDED_MANUFACTURER_SOURCES } from "./laptopSourcesData";
+
+export const VERIFIED_MANUFACTURER_SOURCES = EXPANDED_MANUFACTURER_SOURCES;
+
+export async function getLaptopSourcesForLaptop(
+  laptopId: string,
+  slug: string
+): Promise<LaptopSource[]> {
+  try {
+    const { data, error } = await db
+      .from("laptop_sources")
+      .select("id, laptop_id, source_type, title, url, is_verified, verified_at, notes")
+      .eq("laptop_id", laptopId);
+
+    if (!error && data && data.length > 0) {
+      return data.map((row: any) => ({
+        id: row.id,
+        laptopId: row.laptop_id,
+        sourceType: row.source_type,
+        title: row.title,
+        url: row.url,
+        isVerified: row.is_verified,
+        verifiedAt: row.verified_at,
+        notes: row.notes,
+      }));
+    }
+  } catch {
+    // If table not yet migrated, fall back gracefully
+  }
+
+  return VERIFIED_MANUFACTURER_SOURCES[slug] ?? [];
+}
+
 // ── Direct table fallback query ───────────────────────────────────────────────
 async function queryLaptopsDirect(
   filters: LaptopListQuery
@@ -225,13 +260,8 @@ async function queryLaptopsDirect(
       ),
       images:laptop_images(url, alt_text, is_primary),
       categories:laptop_categories(category:categories(slug))
-    `, { count: "exact" })
+    `)
     .eq("status", "available");
-
-  if (q) {
-    const term = q.trim();
-    query = query.or(`model_name.ilike.%${term}%,series.ilike.%${term}%`);
-  }
 
   if (brand) {
     const slugs = brand.split(",").map((s) => s.trim()).filter(Boolean);
@@ -250,13 +280,31 @@ async function queryLaptopsDirect(
   const { column, ascending } = sortConfig[sort];
   query = query.order(column, { ascending, nullsFirst: false });
 
-  const offset = (page - 1) * limit;
-  query = query.range(offset, offset + limit - 1);
+  const { data, error } = await query;
+  if (error) {
+    console.error("[LaptopService] Direct list DB error:", error);
+    throw new AppError(500, "DB_ERROR", "Database query failed.");
+  }
 
-  const { data, error, count } = await query;
-  if (error) throw new AppError(500, "DB_ERROR", error.message);
+  const rawRows = data as unknown as DirectLaptopRow[];
+  const gpuModelById = new Map<string, string>(
+    rawRows.map((r) => [r.id, r.specs?.gpu_model?.toLowerCase() ?? ""])
+  );
+  let results = rawRows.map(directRowToSummary);
 
-  let results = (data as unknown as DirectLaptopRow[]).map(directRowToSummary);
+  // Full rich search across model, series, brand, CPU, and GPU
+  if (q) {
+    const term = q.trim().toLowerCase();
+    results = results.filter((item) => {
+      const matchName = item.modelName.toLowerCase().includes(term);
+      const matchSeries = item.series?.toLowerCase().includes(term) ?? false;
+      const matchBrand = item.brand.name.toLowerCase().includes(term) || item.brand.slug.toLowerCase().includes(term);
+      const matchCpu = item.specs.cpuModel.toLowerCase().includes(term);
+      const gpuModel = gpuModelById.get(item.id) ?? "";
+      const matchGpu = gpuModel.includes(term) || (item.specs.gpuType === "dedicated" && term === "dedicated");
+      return matchName || matchSeries || matchBrand || matchCpu || matchGpu;
+    });
+  }
 
   // Client-side in-memory filter for deep nested fields when using fallback
   if (filters.category) {
@@ -276,9 +324,12 @@ async function queryLaptopsDirect(
     results = results.filter((item) => item.specs.displayInches <= filters.display_max!);
   }
 
-  const total = count ?? results.length;
+  const total = results.length;
+  const offset = (page - 1) * limit;
+  const paginatedResults = results.slice(offset, offset + limit);
+
   return {
-    data: results,
+    data: paginatedResults,
     meta: {
       total,
       page,
@@ -304,10 +355,12 @@ export async function getLaptops(
       .eq("status", "available");
 
     if (q) {
-      const term = q.trim();
-      query = query.or(
-        `model_name.ilike.%${term}%,brand_name.ilike.%${term}%,cpu_model.ilike.%${term}%`
-      );
+      const term = q.replace(/[(),*\\]/g, " ").replace(/\s+/g, " ").trim();
+      if (term) {
+        query = query.or(
+          `model_name.ilike.%${term}%,brand_name.ilike.%${term}%,cpu_model.ilike.%${term}%,gpu_model.ilike.%${term}%`
+        );
+      }
     }
 
     if (brand) {
@@ -387,10 +440,13 @@ export async function getLaptopBySlug(slug: string): Promise<LaptopDetail> {
     if (error.code === "PGRST116") {
       throw new AppError(404, "NOT_FOUND", `Laptop "${slug}" not found.`);
     }
-    throw new AppError(500, "DB_ERROR", error.message);
+    console.error("[LaptopService] Detail DB error:", error);
+    throw new AppError(500, "DB_ERROR", "Database query failed.");
   }
 
-  return detailRowToFull(data as unknown as DetailRow);
+  const detail = detailRowToFull(data as unknown as DetailRow);
+  detail.sources = await getLaptopSourcesForLaptop(detail.id, detail.slug);
+  return detail;
 }
 
 export async function getLaptopsForCompare(slugs: string[]): Promise<LaptopDetail[]> {
@@ -417,7 +473,10 @@ export async function getLaptopsForCompare(slugs: string[]): Promise<LaptopDetai
     `)
     .in("slug", slugs);
 
-  if (error) throw new AppError(500, "DB_ERROR", error.message);
+  if (error) {
+    console.error("[LaptopService] Compare DB error:", error);
+    throw new AppError(500, "DB_ERROR", "Database query failed.");
+  }
   if (!data || data.length === 0) {
     throw new AppError(404, "NOT_FOUND", "No laptops found for the given slugs.");
   }
@@ -425,5 +484,13 @@ export async function getLaptopsForCompare(slugs: string[]): Promise<LaptopDetai
   const map = new Map(
     (data as unknown as DetailRow[]).map((r) => [r.slug, detailRowToFull(r)])
   );
-  return slugs.map((s) => map.get(s)).filter((l): l is LaptopDetail => l !== undefined);
+  const detailList = await Promise.all(
+    slugs.map(async (s) => {
+      const item = map.get(s);
+      if (!item) return undefined;
+      item.sources = await getLaptopSourcesForLaptop(item.id, item.slug);
+      return item;
+    })
+  );
+  return detailList.filter((l): l is LaptopDetail => l !== undefined);
 }

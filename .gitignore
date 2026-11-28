@@ -10,8 +10,20 @@ build/
 
 # Environment files — NEVER commit these
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+
+# Database backups, QA screenshots, and scratch artifacts
+*.csv
+*.bak
+*_backup_*
+screenshots/
+qa_screenshots/
+scratch/
+
+# Private keys & certificates
+*.pem
+*.key
 
 # Logs
 *.log

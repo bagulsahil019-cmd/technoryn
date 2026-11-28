@@ -1,22 +1,22 @@
-import { Link } from "react-router-dom";
+/*
+From FreeFrontend / CodePen by Jon Kantner - https://codepen.io/jkantner/pen/YPwZWoy
+https://freefrontend.com/css-animations/#2026-05-04-animated-404-face-svg-l
+*/
+
+import { useNavigate } from "react-router-dom";
+import { NotFoundView } from "../components/Animated404Face";
 
 export default function NotFoundPage() {
+  const navigate = useNavigate();
+
   return (
-    <div className="mx-auto max-w-7xl px-6 py-20">
-      <h1 className="text-3xl font-semibold">404 — Page not found</h1>
-      <p
-        className="mt-3"
-        style={{ color: "var(--color-text-secondary)" }}
-      >
-        The page you're looking for doesn't exist.
-      </p>
-      <Link
-        to="/"
-        className="mt-6 inline-block text-sm font-medium"
-        style={{ color: "var(--color-accent)" }}
-      >
-        ← Back to home
-      </Link>
-    </div>
+    <main className="page shell">
+      <NotFoundView
+        title="Page Not Found"
+        message="The page or hardware specification you requested could not be located in the database."
+        onGoHome={() => navigate("/")}
+        onBrowseLaptops={() => navigate("/laptops")}
+      />
+    </main>
   );
 }

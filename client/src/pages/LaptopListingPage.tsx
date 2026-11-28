@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import type { PaginatedResponse, LaptopSummary, SortOption } from "@technoryn/shared";
@@ -68,51 +68,73 @@ export default function LaptopListingPage() {
     setSearchParams(new URLSearchParams());
   };
 
-  return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8">
-      {/* Page Header */}
-      <div className="border-b border-[#E2E2E5] pb-6 mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111112]">
-            Laptops Database
-          </h1>
-          <p className="mt-1 text-sm text-[#6B6B78] max-w-2xl">
-            Verified hardware specifications, comparative price indices, and technical specs across notebook classes.
-          </p>
-        </div>
+  const removeFilter = (key: string) => {
+    const next = new URLSearchParams(searchParams);
+    next.delete(key);
+    next.set("page", "1");
+    setSearchParams(next);
+  };
 
-        {/* Mobile Filter Toggle */}
-        <div className="flex md:hidden items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => setMobileFilterOpen(true)}
-            className="flex-1 py-2 px-4 border border-[#E2E2E5] bg-white rounded-[3px] text-xs font-semibold text-[#111112] flex items-center justify-center gap-2"
-          >
-            <span>Filters</span>
-            {searchParams.toString() && (
-              <span className="w-2 h-2 rounded-full bg-[#1A56DB]"></span>
-            )}
-          </button>
+  const activeFilters = Array.from(searchParams.entries()).filter(([key]) => key !== "page" && key !== "sort");
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 py-6 space-y-6">
+      {/* Breadcrumb & Heading Block */}
+      <div className="border-b border-[#EAEAEF] pb-5">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[12px] text-[#6B7280] mb-2 font-mono">
+          <Link to="/" className="hover:text-[#111112] transition-colors">Home</Link>
+          <span className="text-[#9999A5]">/</span>
+          <span className="text-[#111112] font-medium">Laptops</span>
+        </nav>
+
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <p className="text-[11px] font-mono uppercase tracking-widest text-[#6B7280] font-semibold">
+              LAPTOP DIRECTORY
+            </p>
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111112] mt-0.5">
+              Laptops
+            </h1>
+            <p className="mt-1 text-sm text-[#6B7280] max-w-2xl">
+              Exact configurations with manufacturer specifications. Filter by what matters, then compare up to three.
+            </p>
+          </div>
+
+          {/* Mobile Filter Toggle */}
+          <div className="flex md:hidden items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileFilterOpen(true)}
+              className="flex-1 py-2 px-4 border border-[#EAEAEF] bg-white rounded-md text-xs font-semibold text-[#111112] flex items-center justify-center gap-2 shadow-sm"
+            >
+              <span>Filters</span>
+              {activeFilters.length > 0 && (
+                <span className="px-1.5 py-0.2 bg-[#1A56DB] text-white rounded-full text-[10px] font-mono">
+                  {activeFilters.length}
+                </span>
+              )}
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Main Layout Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-        {/* Desktop Sidebar */}
-        <div className="hidden md:block md:col-span-1 border-r border-[#E2E2E5] pr-6">
+      {/* Main Two-Column Layout */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-8 items-start">
+        {/* Desktop Sidebar (280px / 1 col) */}
+        <aside className="hidden md:block md:col-span-1 border-r border-[#EAEAEF] pr-6">
           <FilterSidebar />
-        </div>
+        </aside>
 
-        {/* Mobile Filter Drawer / Modal */}
+        {/* Mobile Filter Drawer */}
         {mobileFilterOpen && (
           <div className="fixed inset-0 z-50 bg-black/40 flex md:hidden">
-            <div className="w-5/6 max-w-xs bg-white h-full p-5 overflow-y-auto">
-              <div className="flex justify-between items-center mb-4 pb-2 border-b border-[#E2E2E5]">
+            <div className="w-5/6 max-w-xs bg-white h-full p-5 overflow-y-auto shadow-xl">
+              <div className="flex justify-between items-center mb-4 pb-2 border-b border-[#EAEAEF]">
                 <span className="font-bold text-sm text-[#111112]">Filter Hardware</span>
                 <button
                   type="button"
                   onClick={() => setMobileFilterOpen(false)}
-                  className="text-lg font-bold text-[#6B6B78]"
+                  className="p-1 text-[#6B7280] hover:text-[#111112]"
                 >
                   ✕
                 </button>
@@ -122,36 +144,61 @@ export default function LaptopListingPage() {
           </div>
         )}
 
-        {/* Results Area */}
-        <div className="col-span-1 md:col-span-3">
-          {/* Controls Bar: Total Count + Sort */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-4 mb-6 border-b border-[#F0F0F2] gap-3">
-            <div className="text-xs text-[#6B6B78]">
-              {isLoading ? (
-                <span>Loading laptops...</span>
-              ) : data ? (
-                <span>
-                  Showing <strong className="text-[#111112]">{data.data.length}</strong> of{" "}
-                  <strong className="text-[#111112]">{data.meta.total}</strong> laptops
-                  {q && (
-                    <> matching "<span className="text-[#111112] font-medium">{q}</span>"</>
-                  )}
-                </span>
-              ) : null}
+        {/* Results Area (3 cols) */}
+        <section className="col-span-1 md:col-span-3 min-w-0">
+          {/* Controls Bar: Active Filters + Total Count + Sort */}
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-3 mb-4 border-b border-[#EAEAEF] gap-3">
+            {/* Active Filters / Match Count */}
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-[13px] text-[#6B7280]">
+                {isLoading ? (
+                  <span>Loading directory...</span>
+                ) : data ? (
+                  <span>
+                    <strong className="text-[#111112] font-mono">{data.data.length}</strong> of{" "}
+                    <strong className="text-[#111112] font-mono">{data.meta.total}</strong> configurations
+                  </span>
+                ) : null}
+              </span>
+
+              {activeFilters.length > 0 && (
+                <div className="flex items-center gap-1.5 flex-wrap ml-2">
+                  {activeFilters.map(([key, val]) => (
+                    <span
+                      key={key}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#F7F7F8] border border-[#EAEAEF] text-[11px] font-mono text-[#111112]"
+                    >
+                      <span>{val}</span>
+                      <button
+                        onClick={() => removeFilter(key)}
+                        className="text-[#9999A5] hover:text-red-600 font-bold ml-0.5"
+                      >
+                        ×
+                      </button>
+                    </span>
+                  ))}
+                  <button
+                    onClick={resetFilters}
+                    className="text-[11px] font-mono text-[#1A56DB] hover:underline ml-1"
+                  >
+                    Clear all
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* Sort Dropdown */}
-            <div className="flex items-center gap-2 self-end sm:self-auto">
-              <label htmlFor="sort-select" className="text-xs text-[#6B6B78] uppercase tracking-wider font-semibold">
+            <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
+              <label htmlFor="sort-select" className="text-[11px] text-[#6B7280] uppercase tracking-wider font-mono font-semibold">
                 Sort:
               </label>
               <select
                 id="sort-select"
                 value={sort}
                 onChange={(e) => handleSortChange(e.target.value)}
-                className="text-xs py-1.5 px-2.5 border border-[#E2E2E5] rounded-[3px] bg-white text-[#111112] focus:border-[#1A56DB] focus:outline-none cursor-pointer"
+                className="text-xs py-1 px-2.5 border border-[#EAEAEF] rounded-md bg-white text-[#111112] focus:border-[#1A56DB] focus:outline-none cursor-pointer font-mono"
               >
-                <option value="release_year_desc">Newest Release</option>
+                <option value="release_year_desc">Recently added</option>
                 <option value="price_asc">Price: Low to High</option>
                 <option value="price_desc">Price: High to Low</option>
                 <option value="name_asc">Model Name (A–Z)</option>
@@ -159,15 +206,15 @@ export default function LaptopListingPage() {
             </div>
           </div>
 
-          {/* Cards Grid */}
+          {/* Cards List */}
           {isLoading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {Array.from({ length: 6 }).map((_, i) => (
+            <div className="space-y-4">
+              {Array.from({ length: 5 }).map((_, i) => (
                 <LaptopSkeleton key={i} />
               ))}
             </div>
           ) : isError ? (
-            <div className="p-8 border border-red-200 bg-red-50 rounded-[4px] text-center">
+            <div className="p-8 border border-red-200 bg-red-50 rounded-md text-center">
               <h3 className="text-sm font-semibold text-red-800">Failed to load laptops</h3>
               <p className="text-xs text-red-600 mt-1">
                 {(error as Error)?.message || "An unexpected error occurred while fetching data."}
@@ -175,79 +222,77 @@ export default function LaptopListingPage() {
               <button
                 type="button"
                 onClick={() => window.location.reload()}
-                className="mt-4 px-3 py-1.5 bg-red-800 text-white rounded-[3px] text-xs font-semibold"
+                className="mt-4 px-3 py-1.5 bg-red-800 text-white rounded text-xs font-semibold"
               >
                 Retry
               </button>
             </div>
           ) : data && data.data.length === 0 ? (
-            <div className="p-12 border border-dashed border-[#D5D5DC] rounded-[4px] text-center bg-[#FAFAFA]">
+            <div className="p-12 border border-dashed border-[#D5D5DC] rounded-md text-center bg-[#FAFAFA]">
               <h3 className="text-base font-semibold text-[#111112]">No laptops found</h3>
-              <p className="text-xs text-[#6B6B78] mt-1 max-w-sm mx-auto">
+              <p className="text-xs text-[#6B7280] mt-1 max-w-sm mx-auto">
                 No matching hardware was found for the current combination of filters. Try broadening your criteria.
               </p>
               <button
                 type="button"
                 onClick={resetFilters}
-                className="mt-4 px-4 py-2 bg-[#1A56DB] text-white text-xs font-semibold rounded-[3px] hover:bg-[#1446C0]"
+                className="mt-4 px-4 py-2 bg-[#1A56DB] text-white text-xs font-semibold rounded hover:bg-[#1446C0]"
               >
                 Reset All Filters
               </button>
             </div>
           ) : data ? (
-            <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                {data.data.map((laptop) => (
-                  <LaptopCard key={laptop.id} laptop={laptop} />
-                ))}
+            <div className="space-y-3.5">
+              {data.data.map((laptop) => (
+                <LaptopCard key={laptop.id} laptop={laptop} />
+              ))}
+            </div>
+          ) : null}
+
+          {/* Pagination */}
+          {data && data.meta.totalPages > 1 && (
+            <div className="mt-8 pt-4 border-t border-[#EAEAEF] flex items-center justify-between">
+              <button
+                type="button"
+                disabled={data.meta.page <= 1}
+                onClick={() => handlePageChange(data.meta.page - 1)}
+                className="px-3 py-1.5 border border-[#EAEAEF] rounded text-xs font-semibold text-[#111112] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#F7F7F8]"
+              >
+                ← Previous
+              </button>
+
+              <div className="flex items-center gap-1">
+                {Array.from({ length: data.meta.totalPages }).map((_, idx) => {
+                  const pageNum = idx + 1;
+                  const isCurrent = pageNum === data.meta.page;
+                  return (
+                    <button
+                      key={pageNum}
+                      type="button"
+                      onClick={() => handlePageChange(pageNum)}
+                      className={`w-7 h-7 text-xs font-mono font-medium rounded ${
+                        isCurrent
+                          ? "bg-[#1A56DB] text-white font-bold"
+                          : "text-[#474752] hover:bg-[#F7F7F8]"
+                      }`}
+                    >
+                      {pageNum}
+                    </button>
+                  );
+                })}
               </div>
 
-              {/* Pagination */}
-              {data.meta.totalPages > 1 && (
-                <div className="mt-10 pt-6 border-t border-[#E2E2E5] flex items-center justify-between">
-                  <button
-                    type="button"
-                    disabled={data.meta.page <= 1}
-                    onClick={() => handlePageChange(data.meta.page - 1)}
-                    className="px-3 py-1.5 border border-[#E2E2E5] rounded-[3px] text-xs font-semibold text-[#111112] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#F7F7F8]"
-                  >
-                    ← Previous
-                  </button>
-
-                  <div className="flex items-center gap-1">
-                    {Array.from({ length: data.meta.totalPages }).map((_, idx) => {
-                      const pageNum = idx + 1;
-                      const isCurrent = pageNum === data.meta.page;
-                      return (
-                        <button
-                          key={pageNum}
-                          type="button"
-                          onClick={() => handlePageChange(pageNum)}
-                          className={`w-7 h-7 text-xs font-mono font-medium rounded-[3px] ${
-                            isCurrent
-                              ? "bg-[#1A56DB] text-white font-bold"
-                              : "text-[#474752] hover:bg-[#F7F7F8]"
-                          }`}
-                        >
-                          {pageNum}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <button
-                    type="button"
-                    disabled={data.meta.page >= data.meta.totalPages}
-                    onClick={() => handlePageChange(data.meta.page + 1)}
-                    className="px-3 py-1.5 border border-[#E2E2E5] rounded-[3px] text-xs font-semibold text-[#111112] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#F7F7F8]"
-                  >
-                    Next →
-                  </button>
-                </div>
-              )}
-            </>
-          ) : null}
-        </div>
+              <button
+                type="button"
+                disabled={data.meta.page >= data.meta.totalPages}
+                onClick={() => handlePageChange(data.meta.page + 1)}
+                className="px-3 py-1.5 border border-[#EAEAEF] rounded text-xs font-semibold text-[#111112] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#F7F7F8]"
+              >
+                Next →
+              </button>
+            </div>
+          )}
+        </section>
       </div>
     </div>
   );

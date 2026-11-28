@@ -1,0 +1,76 @@
+/*
+From Uiverse.io by WhiteNervosa - https://uiverse.io/WhiteNervosa/popular-ladybug-27
+MIT License, Copyright (c) WhiteNervosa (WhiteNervosa)
+*/
+
+.uiverse-underline-btn {
+  font-size: 18px;
+  color: #4b4b4f;
+  font-family: var(--font-brand), "Russo One", sans-serif;
+  font-weight: 500;
+  cursor: pointer;
+  position: relative;
+  border: none;
+  background: none;
+  padding: 7px 3px;
+  text-transform: none;
+  letter-spacing: 0.035em;
+  transition-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1);
+  transition-duration: 400ms;
+  transition-property: color;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+[data-theme="dark"] .uiverse-underline-btn {
+  color: #e1e1e1;
+}
+
+.uiverse-underline-btn:focus-visible,
+.uiverse-underline-btn:hover {
+  color: #111113;
+}
+
+[data-theme="dark"] .uiverse-underline-btn:focus-visible,
+[data-theme="dark"] .uiverse-underline-btn:hover {
+  color: #ffffff;
+}
+
+.uiverse-underline-btn:after {
+  content: "";
+  pointer-events: none;
+  bottom: -2px;
+  left: 50%;
+  position: absolute;
+  width: 0%;
+  height: 2px;
+  background-color: #111113;
+  transition-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1);
+  transition-duration: 400ms;
+  transition-property: width, left;
+}
+
+[data-theme="dark"] .uiverse-underline-btn:after {
+  background-color: #ffffff;
+}
+
+.uiverse-underline-btn:hover:after,
+.uiverse-underline-btn:focus-visible:after,
+.uiverse-underline-btn.active:after {
+  width: 100%;
+  left: 0%;
+}
+
+.uiverse-underline-btn.active {
+  color: #0066cc;
+}
+
+[data-theme="dark"] .uiverse-underline-btn.active {
+  color: #ffffff;
+}
+
+[data-theme="dark"] .uiverse-underline-btn.active:after {
+  background-color: #66aaff;
+}

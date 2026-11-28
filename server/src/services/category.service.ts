@@ -8,6 +8,9 @@ export async function getAllCategories(): Promise<Category[]> {
     .select("id, slug, label, description")
     .order("label", { ascending: true });
 
-  if (error) throw new AppError(500, "DB_ERROR", error.message);
+  if (error) {
+    console.error("[CategoryService] DB error:", error);
+    throw new AppError(500, "DB_ERROR", "Database query failed.");
+  }
   return (data ?? []) as Category[];
 }

@@ -36,6 +36,24 @@ export interface LaptopImage {
   sortOrder: number;
 }
 
+export type LaptopSourceType =
+  | "manufacturer_spec"
+  | "manual"
+  | "regulatory"
+  | "retailer"
+  | "independent_review";
+
+export interface LaptopSource {
+  id?: string;
+  laptopId?: string;
+  sourceType: LaptopSourceType;
+  title: string;
+  url: string;
+  isVerified: boolean;
+  verifiedAt: string | null;
+  notes?: string | null;
+}
+
 export interface LaptopSpecs {
   // Processor
   cpuBrand: string;
@@ -98,6 +116,7 @@ export interface LaptopSummary {
 export interface LaptopDetail extends LaptopSummary {
   specs: LaptopSpecs;
   images: LaptopImage[];
+  sources?: LaptopSource[];
 }
 
 // ── API Wrapper Types ─────────────────────────────────────

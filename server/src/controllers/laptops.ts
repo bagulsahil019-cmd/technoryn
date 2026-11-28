@@ -33,8 +33,8 @@ export async function list(req: Request, res: Response): Promise<void> {
 // GET /api/v1/laptops/:slug
 export async function detail(req: Request, res: Response): Promise<void> {
   const slug = Array.isArray(req.params.slug) ? req.params.slug[0] : req.params.slug;
-  if (!slug) {
-    res.status(400).json({ error: { code: "INVALID_PARAM", message: "Laptop slug is required." } });
+  if (!slug || !/^[a-z0-9-]+$/i.test(slug)) {
+    res.status(400).json({ error: { code: "INVALID_PARAM", message: "Valid laptop slug is required." } });
     return;
   }
   const laptop = await getLaptopBySlug(slug);

@@ -1,12 +1,18 @@
 import axios from "axios";
 
+const rawApiBase = (import.meta.env.VITE_API_BASE_URL || "").trim().replace(/\/+$/, "");
+const apiBaseUrl = rawApiBase
+  ? rawApiBase.endsWith("/api/v1")
+    ? rawApiBase
+    : `${rawApiBase}/api/v1`
+  : "/api/v1";
+
 // All API requests go through this single configured instance.
-// The base URL is set by an environment variable so it works
-// in both local dev (proxied through Vite) and production.
+// Uses VITE_API_BASE_URL in production and falls back to Vite's /api/v1 proxy locally.
 export const api = axios.create({
-  baseURL: "/api/v1",
+  baseURL: apiBaseUrl,
   headers: { "Content-Type": "application/json" },
-  timeout: 10_000,
+  timeout: 12_000,
 });
 
 // Global error handler — logs unexpected errors in development.

@@ -8,6 +8,9 @@ export async function getAllBrands(): Promise<Brand[]> {
     .select("id, slug, name, country")
     .order("name", { ascending: true });
 
-  if (error) throw new AppError(500, "DB_ERROR", error.message);
+  if (error) {
+    console.error("[BrandService] DB error:", error);
+    throw new AppError(500, "DB_ERROR", "Database query failed.");
+  }
   return (data ?? []) as Brand[];
 }

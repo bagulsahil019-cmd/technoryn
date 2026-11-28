@@ -1,0 +1,126 @@
+/*
+From FreeFrontend / CodePen by Jon Kantner - https://codepen.io/jkantner/pen/YPwZWoy
+https://freefrontend.com/css-animations/#2026-05-04-animated-404-face-svg-l
+*/
+
+.animated-404-face {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  color: currentColor;
+}
+
+.animated-404-face__eyes,
+.animated-404-face__eye-lid,
+.animated-404-face__mouth-left,
+.animated-404-face__mouth-right,
+.animated-404-face__nose,
+.animated-404-face__pupil {
+  animation: animated-404-eyes 1s 0.3s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+.animated-404-face__eye-lid,
+.animated-404-face__pupil {
+  animation-duration: 4s;
+  animation-delay: 1.3s;
+  animation-iteration-count: infinite;
+}
+
+.animated-404-face__eye-lid {
+  animation-name: animated-404-eye-lid;
+}
+
+.animated-404-face__mouth-left,
+.animated-404-face__mouth-right {
+  animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.animated-404-face__mouth-left {
+  animation-name: animated-404-mouth-left;
+}
+
+.animated-404-face__mouth-right {
+  animation-name: animated-404-mouth-right;
+}
+
+.animated-404-face__nose {
+  animation-name: animated-404-nose;
+}
+
+.animated-404-face__pupil {
+  animation-name: animated-404-pupil;
+}
+
+/* Animations */
+@keyframes animated-404-eye-lid {
+  from,
+  40%,
+  45%,
+  to {
+    transform: translateY(0);
+  }
+  42.5% {
+    transform: translateY(17.5px);
+  }
+}
+
+@keyframes animated-404-eyes {
+  from {
+    transform: translateY(112.5px);
+  }
+  to {
+    transform: translateY(15px);
+  }
+}
+
+@keyframes animated-404-pupil {
+  from,
+  37.5%,
+  40%,
+  45%,
+  87.5%,
+  to {
+    stroke-dashoffset: 0;
+    transform: translate(0, 0);
+  }
+  12.5%,
+  25%,
+  62.5%,
+  75% {
+    stroke-dashoffset: 0;
+    transform: translate(-35px, 0);
+  }
+  42.5% {
+    stroke-dashoffset: 35;
+    transform: translate(0, 17.5px);
+  }
+}
+
+@keyframes animated-404-mouth-left {
+  from,
+  50% {
+    stroke-dashoffset: -102;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes animated-404-mouth-right {
+  from,
+  50% {
+    stroke-dashoffset: 102;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes animated-404-nose {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(0, 22.5px);
+  }
+}

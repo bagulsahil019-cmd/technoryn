@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { CurrencyProvider } from "./context/CurrencyContext";
 import App from "./App";
 import "./styles/globals.css";
 
@@ -23,9 +24,11 @@ if (!rootElement) throw new Error("Root element #root not found in index.html");
 createRoot(rootElement).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
+      <CurrencyProvider>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </CurrencyProvider>
     </QueryClientProvider>
   </StrictMode>
 );

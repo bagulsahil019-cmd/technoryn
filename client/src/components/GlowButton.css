@@ -1,0 +1,71 @@
+/*
+From Uiverse.io by Spacious74 - https://uiverse.io/Spacious74/horrible-horse-4
+MIT License, Copyright (c) Spacious74 (VishalS)
+*/
+
+.uiverse-glow-container {
+  position: relative;
+  display: inline-flex;
+  padding: 2.5px;
+  background: linear-gradient(90deg, #03a9f4, #f441a5);
+  border-radius: 0.75em;
+  transition: all 0.4s ease;
+  isolation: isolate;
+  vertical-align: middle;
+}
+
+.uiverse-glow-container::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  border-radius: 0.75em;
+  z-index: -1;
+  filter: blur(0);
+  transition: filter 0.4s ease, opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.uiverse-glow-container:hover::before {
+  background: linear-gradient(90deg, #03a9f4, #f441a5);
+  filter: blur(1.2em);
+}
+
+.uiverse-glow-container:active::before {
+  filter: blur(0.2em);
+}
+
+.uiverse-glow-container.is-active::before {
+  background: linear-gradient(90deg, #03a9f4, #f441a5);
+  filter: blur(0.75em);
+  opacity: 0.95;
+}
+
+.uiverse-glow-button {
+  font-family: inherit;
+  font-size: 14px;
+  padding: 0.45em 0.85em;
+  border-radius: 0.55em;
+  border: none;
+  background-color: #0b0b0e !important;
+  color: #ffffff !important;
+  cursor: pointer;
+  box-shadow: 2px 2px 3px #000000b4;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.uiverse-glow-container.is-active .uiverse-glow-button {
+  background-color: #121318 !important;
+  color: #ffffff !important;
+  font-weight: 600;
+  box-shadow: 0 0 10px rgba(3, 169, 244, 0.35);
+}
+
+.uiverse-glow-button:active {
+  transform: scale(0.98);
+}
