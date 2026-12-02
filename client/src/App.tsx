@@ -3305,6 +3305,13 @@ type FooterSection = {
   closing?: string;
 };
 
+type TeamMember = {
+  label?: string;
+  name: string;
+  role: string;
+  image: string;
+};
+
 type FooterDoc = {
   eyebrow: string;
   title: string;
@@ -3312,11 +3319,7 @@ type FooterDoc = {
   paragraphs?: string[];
   points?: string[];
   sections?: FooterSection[];
-  founder?: {
-    name: string;
-    role: string;
-    image: string;
-  };
+  team?: TeamMember[];
   email?: {
     address: string;
     subject: string;
@@ -3385,11 +3388,20 @@ const footerDocs: Record<FooterDocKey, FooterDoc> = {
         closing: "Our goal is simple: help you choose technology with confidence.",
       },
     ],
-    founder: {
-      name: "Sahil Deepak Bagul",
-      role: "Founder and Developer of Technoryn",
-      image: "/images/team/sahil-bagul.jpg",
-    },
+    team: [
+      {
+        label: "Built By",
+        name: "Sahil Deepak Bagul",
+        role: "Founder and Developer of Technoryn",
+        image: "/images/team/sahil-bagul.jpg",
+      },
+      {
+        label: "Co-Developer",
+        name: "Pratham Bellam",
+        role: "Co-Developer of Technoryn",
+        image: "/images/team/pratham-bellam.jpg",
+      },
+    ],
     cta: { label: "Browse Laptop Directory", page: "laptops" },
   },
   editorial: {
@@ -3577,20 +3589,24 @@ function Footer({ setPage }: { setPage: (page: Page) => void }) {
                   )}
                 </div>
               ))}
-            {doc.founder && (
-              <div className="footer-info-founder">
-                <img
-                  src={doc.founder.image}
-                  alt={doc.founder.name}
-                  className="footer-info-founder-avatar"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <div className="footer-info-founder-meta">
-                  <span className="eyebrow">Built By</span>
-                  <strong>{doc.founder.name}</strong>
-                  <p>{doc.founder.role}</p>
-                </div>
+            {doc.team && doc.team.length > 0 && (
+              <div className="footer-info-team">
+                {doc.team.map((member) => (
+                  <div className="footer-info-founder" key={member.name}>
+                    <img
+                      src={member.image}
+                      alt={member.name}
+                      className="footer-info-founder-avatar"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <div className="footer-info-founder-meta">
+                      <span className="eyebrow">{member.label ?? "Team"}</span>
+                      <strong>{member.name}</strong>
+                      <p>{member.role}</p>
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
             <div className="footer-info-actions">
