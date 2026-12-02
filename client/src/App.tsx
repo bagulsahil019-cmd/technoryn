@@ -822,10 +822,10 @@ function Home({
           "@context": "https://schema.org",
           "@type": "WebSite",
           name: "Technoryn",
-          url: "https://technoryn.com",
+          url: "https://technoryn.me",
           potentialAction: {
             "@type": "SearchAction",
-            target: "https://technoryn.com/laptops?q={search_term_string}",
+            target: "https://technoryn.me/laptops?q={search_term_string}",
             "query-input": "required name=search_term_string",
           },
         }}
@@ -1816,7 +1816,7 @@ function LaptopDetails({
             ...(ecommerceData?.isLiveVerified && ecommerceData?.inStock
               ? { "availability": "https://schema.org/InStock" }
               : {}),
-            "url": `https://technoryn.com/laptops/${active.slug}`,
+            "url": `https://technoryn.me/laptops/${active.slug}`,
           } : undefined,
         }}
       />
@@ -2430,7 +2430,7 @@ function WillItRun({ allLaptops }: { allLaptops?: Laptop[] }) {
           "@context": "https://schema.org",
           "@type": "WebApplication",
           name: "Technoryn Will It Run?",
-          url: "https://technoryn.com/will-it-run",
+          url: "https://technoryn.me/will-it-run",
           applicationCategory: "HardwareCompatibilityEvaluation",
           description: "Heuristic hardware compatibility evaluation against official developer requirements.",
           offers: {
@@ -3154,7 +3154,7 @@ function TechExplained() {
           "@type": "CollectionPage",
           name: "Technoryn Tech Explained",
           description: "Deep technical analysis and practical hardware guides on laptop NPUs, OLED displays, thermal architectures, and modern silicon.",
-          url: "https://technoryn.com/explained",
+          url: "https://technoryn.me/explained",
         }}
       />
       <section className="shell">

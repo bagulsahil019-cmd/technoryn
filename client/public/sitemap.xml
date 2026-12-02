@@ -2,93 +2,93 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <!-- Core Pages -->
   <url>
-    <loc>https://technoryn.com/</loc>
+    <loc>https://technoryn.me/</loc>
     <lastmod>2026-11-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://technoryn.com/laptops</loc>
+    <loc>https://technoryn.me/laptops</loc>
     <lastmod>2026-11-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://technoryn.com/compare</loc>
+    <loc>https://technoryn.me/compare</loc>
     <lastmod>2026-11-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://technoryn.com/will-it-run</loc>
+    <loc>https://technoryn.me/will-it-run</loc>
     <lastmod>2026-11-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://technoryn.com/hardware</loc>
+    <loc>https://technoryn.me/hardware</loc>
     <lastmod>2026-11-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://technoryn.com/explained</loc>
+    <loc>https://technoryn.me/explained</loc>
     <lastmod>2026-11-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <!-- 52 Verified Product Detail Pages -->
-  <url><loc>https://technoryn.com/laptops/apple-macbook-air-13-m3</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/apple-macbook-pro-14-m4-pro</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/dell-xps-13-9340-2024</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/dell-xps-15-9530</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/dell-inspiron-15-3535</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/lenovo-thinkpad-x1-carbon-gen12</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/lenovo-thinkpad-e14-gen6-amd</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/lenovo-ideapad-slim5-gen9</loc><lastmod>2026-11-26</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/asus-rog-zephyrus-g14-2024</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/asus-zenbook-14-oled-2024</loc><lastmod>2026-11-26</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/asus-tuf-gaming-a15-2024</loc><lastmod>2026-11-26</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/asus-vivobook-15-2024</loc><lastmod>2026-11-26</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/hp-spectre-x360-14-2024</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/hp-elitebook-840-g11</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/hp-victus-15-amd-2024</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/apple-macbook-air-15-m3</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/apple-macbook-pro-16-m4-max</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/apple-macbook-air-13-m2</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/apple-macbook-pro-14-m4</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/dell-xps-14-9440</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/dell-xps-16-9640</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/dell-latitude-7450</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/dell-alienware-m16-r2</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/dell-g15-5530</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/dell-inspiron-14-plus-7440</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/lenovo-legion-7i-gen9</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/lenovo-legion-slim-5-gen9</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/lenovo-yoga-9i-2in1-gen9</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/lenovo-thinkpad-t14s-gen5</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/lenovo-thinkpad-p1-gen7</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/lenovo-loq-15arp9</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/lenovo-ideapad-3-15-amd</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/asus-rog-strix-scar-16-2024</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/asus-zenbook-s-16-um5406</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/asus-proart-p16-h7606</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/asus-vivobook-s15-snapdragon</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/hp-omen-16-2024</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/hp-envy-x360-14-2024</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/hp-omnibook-x-14</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/hp-pavilion-15-2023</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/acer-swift-go-14-oled</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/acer-predator-helios-16-2024</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/acer-nitro-v-15</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/acer-aspire-5-15</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/razer-blade-14-2024</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/razer-blade-16-2024</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/microsoft-surface-laptop-7-13</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/microsoft-surface-pro-11</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/framework-laptop-13-amd-7040</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/framework-laptop-16-amd</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/samsung-galaxy-book4-pro-14</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
-  <url><loc>https://technoryn.com/laptops/samsung-galaxy-book4-ultra-16</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/apple-macbook-air-13-m3</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/apple-macbook-pro-14-m4-pro</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/dell-xps-13-9340-2024</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/dell-xps-15-9530</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/dell-inspiron-15-3535</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/lenovo-thinkpad-x1-carbon-gen12</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/lenovo-thinkpad-e14-gen6-amd</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/lenovo-ideapad-slim5-gen9</loc><lastmod>2026-11-26</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/asus-rog-zephyrus-g14-2024</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/asus-zenbook-14-oled-2024</loc><lastmod>2026-11-26</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/asus-tuf-gaming-a15-2024</loc><lastmod>2026-11-26</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/asus-vivobook-15-2024</loc><lastmod>2026-11-26</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/hp-spectre-x360-14-2024</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/hp-elitebook-840-g11</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/hp-victus-15-amd-2024</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/apple-macbook-air-15-m3</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/apple-macbook-pro-16-m4-max</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/apple-macbook-air-13-m2</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/apple-macbook-pro-14-m4</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/dell-xps-14-9440</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/dell-xps-16-9640</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/dell-latitude-7450</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/dell-alienware-m16-r2</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/dell-g15-5530</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/dell-inspiron-14-plus-7440</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/lenovo-legion-7i-gen9</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/lenovo-legion-slim-5-gen9</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/lenovo-yoga-9i-2in1-gen9</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/lenovo-thinkpad-t14s-gen5</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/lenovo-thinkpad-p1-gen7</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/lenovo-loq-15arp9</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/lenovo-ideapad-3-15-amd</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/asus-rog-strix-scar-16-2024</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/asus-zenbook-s-16-um5406</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/asus-proart-p16-h7606</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/asus-vivobook-s15-snapdragon</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/hp-omen-16-2024</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/hp-envy-x360-14-2024</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/hp-omnibook-x-14</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/hp-pavilion-15-2023</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/acer-swift-go-14-oled</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/acer-predator-helios-16-2024</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/acer-nitro-v-15</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/acer-aspire-5-15</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/razer-blade-14-2024</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/razer-blade-16-2024</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/microsoft-surface-laptop-7-13</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/microsoft-surface-pro-11</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/framework-laptop-13-amd-7040</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/framework-laptop-16-amd</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/samsung-galaxy-book4-pro-14</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
+  <url><loc>https://technoryn.me/laptops/samsung-galaxy-book4-ultra-16</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
 </urlset>

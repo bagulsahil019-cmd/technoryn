@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://technoryn.com/sitemap.xml
+Sitemap: https://technoryn.me/sitemap.xml

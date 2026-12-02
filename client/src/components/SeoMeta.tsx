@@ -15,7 +15,7 @@ export function SeoMeta({
   description,
   canonicalPath = "",
   ogType = "website",
-  ogImage = "https://technoryn.com/images/laptops/macbook-pro-14-m4.jpg",
+  ogImage = "https://technoryn.me/images/laptops/macbook-pro-14-m4.jpg",
   schemaJson,
   noIndex = false,
 }: SeoMetaProps) {
@@ -44,10 +44,10 @@ export function SeoMeta({
     // Resolve absolute OG image URL
     const resolvedOgImage = ogImage.startsWith("http")
       ? ogImage
-      : `https://technoryn.com${ogImage.startsWith("/") ? "" : "/"}${ogImage}`;
+      : `https://technoryn.me${ogImage.startsWith("/") ? "" : "/"}${ogImage}`;
 
     // Open Graph
-    const canonicalUrl = `https://technoryn.com${canonicalPath}`;
+    const canonicalUrl = `https://technoryn.me${canonicalPath}`;
     setMetaTag("property", "og:title", fullTitle);
     setMetaTag("property", "og:description", description);
     setMetaTag("property", "og:url", canonicalUrl);

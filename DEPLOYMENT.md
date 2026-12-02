@@ -39,7 +39,7 @@
 | `PORT` | Local server port (default `3001`) | Internal only |
 | `SUPABASE_URL` | Supabase API Gateway URL | Server-side only |
 | `SUPABASE_SERVICE_KEY` | Service-Role API secret (bypass RLS for internal pipeline) | **NEVER EXPOSE TO CLIENT** |
-| `CLIENT_ORIGIN` | Allowed CORS origins (comma-separated list, e.g. `http://localhost:5173,https://technoryn.com`) | Server-side only |
+| `CLIENT_ORIGIN` | Allowed CORS origins (comma-separated list, e.g. `http://localhost:5173,https://technoryn.me`) | Server-side only |
 
 ### Frontend Client (`client/.env`)
 | Variable | Description | Exposure |
@@ -53,7 +53,7 @@
 ## 3. Production Security Hardening
 
 1. **API Rate Limiting:** All `/api/*` endpoints are protected by `express-rate-limit` capped at 300 requests per 15-minute sliding window per IP address, returning standard `RateLimit-*` headers and a structured error JSON envelope.
-2. **CORS Governance:** Supports strict origin validation for development (`localhost:5173`, `localhost:4173`, `localhost:3000`), preview deployments (`*.vercel.app`, `*.pages.dev`), and production domain (`technoryn.com`, `www.technoryn.com`).
+2. **CORS Governance:** Supports strict origin validation for development (`localhost:5173`, `localhost:4173`, `localhost:3000`), preview deployments (`*.vercel.app`, `*.pages.dev`), and production domain (`technoryn.me`, `www.technoryn.me`).
 3. **HTTP Security Headers:**
    - `X-Content-Type-Options: nosniff`
    - `X-Frame-Options: SAMEORIGIN`

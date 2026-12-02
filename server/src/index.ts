@@ -49,8 +49,8 @@ const allowedOrigins = [
   "http://localhost:5173",
   "http://localhost:4173",
   "http://localhost:3000",
-  "https://technoryn.com",
-  "https://www.technoryn.com",
+  "https://technoryn.me",
+  "https://www.technoryn.me",
 ];
 
 if (process.env.CLIENT_ORIGIN) {
