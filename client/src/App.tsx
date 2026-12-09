@@ -3433,12 +3433,12 @@ const footerDocs: Record<FooterDocKey, FooterDoc> = {
   },
   privacy: {
     eyebrow: "Privacy Policy",
-    title: "Minimal, Local-First Preferences",
+    title: "Minimal Preferences & Traffic Analytics",
     summary:
-      "Technoryn runs without intrusive ad-tracking profiles. Only essential UI preferences are stored locally in your browser.",
+      "Technoryn stores essential UI preferences locally and uses Google Analytics for aggregate site traffic measurement.",
     points: [
       "Theme selection (dark/light) and preferred display currency stay in localStorage on your device.",
-      "Search queries and laptop comparisons run cleanly without building cross-site advertising profiles.",
+      "Google Analytics measures aggregate page visits and navigation performance without building ad-targeting profiles.",
     ],
   },
   terms: {
@@ -3680,6 +3680,21 @@ export default function App() {
       if (found) setSelectedLaptop(found);
     }
   }, [location.pathname]);
+
+  useEffect(() => {
+    const host = window.location.hostname;
+    if (host === "localhost" || host === "127.0.0.1") return;
+    const gtagFn = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
+    if (typeof gtagFn !== "function") return;
+    const frameId = window.requestAnimationFrame(() => {
+      gtagFn("event", "page_view", {
+        page_title: document.title,
+        page_location: window.location.href,
+        page_path: `${location.pathname}${location.search}`,
+      });
+    });
+    return () => window.cancelAnimationFrame(frameId);
+  }, [location.pathname, location.search]);
 
   const setPage = (next: Page, laptop?: Laptop) => {
     if (laptop) setSelectedLaptop(laptop);
