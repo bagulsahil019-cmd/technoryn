@@ -23,7 +23,23 @@
         window.dataLayer.push(arguments);
       }
       gtag("js", new Date());
-      gtag("config", "G-1K86PT9DDB", { send_page_view: false });
+      (function () {
+        var host = window.location.hostname;
+        var isLocal = host === "localhost" || host === "127.0.0.1";
+        var testEnabled = window.location.search.indexOf("ga_test=1") !== -1;
+        if (testEnabled) {
+          try {
+            window.sessionStorage.setItem("technoryn-ga-test", "1");
+          } catch (e) {}
+        } else if (isLocal) {
+          try {
+            testEnabled = window.sessionStorage.getItem("technoryn-ga-test") === "1";
+          } catch (e) {}
+        }
+        if (!isLocal || testEnabled) {
+          gtag("config", "G-1K86PT9DDB", isLocal ? { debug_mode: true } : {});
+        }
+      })();
     </script>
   </head>
   <body>

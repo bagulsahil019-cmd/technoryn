@@ -22,6 +22,7 @@ MIT License, Copyright (c) WhiteNervosa (WhiteNervosa)
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  text-decoration: none;
 }
 
 [data-theme="dark"] .uiverse-underline-btn {

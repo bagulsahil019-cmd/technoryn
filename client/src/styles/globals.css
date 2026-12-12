@@ -146,6 +146,7 @@
   font-weight: 400;
   color: var(--ink);
   font-family: var(--font-brand);
+  text-decoration: none;
 }
 
 .font-brand {
@@ -370,6 +371,8 @@
   gap: 12px;
   padding: 15px 18px;
   text-align: left;
+  text-decoration: none;
+  color: inherit;
   border-right: 1px solid var(--line);
   transition: background-color 0.16s ease;
 }
@@ -465,27 +468,34 @@
   border-radius: 12px;
   overflow: hidden;
 }
-.category-grid button {
+.category-grid button,
+.category-grid a {
   min-height: 116px;
   display: flex;
   align-items: center;
   gap: 16px;
   padding: 22px;
   text-align: left;
+  text-decoration: none;
+  color: inherit;
   border-right: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   transition: background 0.2s;
 }
-.category-grid button:nth-child(3n) {
+.category-grid button:nth-child(3n),
+.category-grid a:nth-child(3n) {
   border-right: 0;
 }
-.category-grid button:nth-child(n + 4) {
+.category-grid button:nth-child(n + 4),
+.category-grid a:nth-child(n + 4) {
   border-bottom: 0;
 }
-.category-grid button:hover {
+.category-grid button:hover,
+.category-grid a:hover {
   background: var(--surface);
 }
-.category-grid button > svg {
+.category-grid button > svg,
+.category-grid a > svg {
   margin-left: auto;
   color: #9b9ba0;
 }
@@ -584,12 +594,14 @@
   gap: 10px;
   font-size: 12px;
 }
-.card-foot button {
+.card-foot button,
+.card-foot a {
   display: flex;
   align-items: center;
   gap: 5px;
   color: var(--blue);
   font-weight: 600;
+  text-decoration: none;
 }
 
 .device-art {
@@ -648,7 +660,8 @@
 .comparison-list {
   border-top: 1px solid var(--ink);
 }
-.comparison-list > button {
+.comparison-list > button,
+.comparison-list > a {
   width: 100%;
   min-height: 92px;
   display: grid;
@@ -656,9 +669,12 @@
   align-items: center;
   border-bottom: 1px solid var(--line);
   text-align: left;
+  text-decoration: none;
+  color: inherit;
   transition: background 0.2s;
 }
-.comparison-list > button:hover {
+.comparison-list > button:hover,
+.comparison-list > a:hover {
   background: var(--surface);
   padding-inline: 14px;
 }
@@ -1081,7 +1097,8 @@
   font-size: 10px;
   margin-top: 2px;
 }
-.compare-dock button {
+.compare-dock button,
+.compare-dock a {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -1091,6 +1108,7 @@
   border-radius: 7px;
   font-size: 11px;
   font-weight: 600;
+  text-decoration: none;
 }
 
 .breadcrumbs {
@@ -1101,8 +1119,10 @@
   color: #8a8a8f;
   font-size: 13.5px;
 }
-.breadcrumbs button {
+.breadcrumbs button,
+.breadcrumbs a {
   color: var(--blue);
+  text-decoration: none;
 }
 .detail-hero {
   display: grid;
@@ -1350,7 +1370,8 @@
   font-size: 13.5px;
   line-height: 1.55;
 }
-.similar-grid button {
+.similar-grid button,
+.similar-grid a {
   display: flex;
   align-items: center;
   gap: 5px;
@@ -1358,6 +1379,7 @@
   font-size: 13px;
   font-weight: 600;
   margin-top: 17px;
+  text-decoration: none;
 }
 
 .comparison-board {
@@ -1813,7 +1835,8 @@
   font-family: var(--font-brand);
 }
 .data-head,
-.data-table > button {
+.data-table > button,
+.data-table > a {
   display: grid;
   grid-template-columns: 1.7fr 1fr 1fr 0.7fr 20px;
   gap: 20px;
@@ -1830,27 +1853,34 @@
   letter-spacing: 0.06em;
   font-family: var(--font-brand);
 }
-.data-table > button {
+.data-table > button,
+.data-table > a {
   width: 100%;
   padding: 20px 16px;
   font-size: 16px;
   font-family: var(--font-brand);
+  text-decoration: none;
+  color: inherit;
 }
-.data-table > button:hover {
+.data-table > button:hover,
+.data-table > a:hover {
   background: var(--surface);
 }
-.data-table > button strong {
+.data-table > button strong,
+.data-table > a strong {
   font-size: 17.5px;
   letter-spacing: 0.03em;
   font-family: var(--font-brand);
 }
-.data-table > button span {
+.data-table > button span,
+.data-table > a span {
   color: #55555a;
   font-size: 15.5px;
   letter-spacing: 0.03em;
   font-family: var(--font-brand);
 }
-.data-table > button svg {
+.data-table > button svg,
+.data-table > a svg {
   color: #999;
 }
 .database-info {
@@ -2281,16 +2311,21 @@
   border-top: 1px solid var(--ink);
   font-family: var(--font-brand);
 }
-.guide-grid > button {
+.guide-grid > button,
+.guide-grid > a {
   padding: 25px;
   text-align: left;
+  text-decoration: none;
+  color: inherit;
   border-right: 1px solid var(--line);
   font-family: var(--font-brand);
 }
-.guide-grid > button:last-child {
+.guide-grid > button:last-child,
+.guide-grid > a:last-child {
   border: 0;
 }
-.guide-grid > button > span {
+.guide-grid > button > span,
+.guide-grid > a > span {
   color: #a0a0a4;
   font-size: 15px;
   letter-spacing: 0.04em;
@@ -2422,13 +2457,16 @@ footer {
   letter-spacing: 0.035em;
   font-family: var(--font-brand);
 }
-.footer-main > div > button {
+.footer-main > div > button,
+.footer-main > div > a {
   color: #a1a1a6;
   font-size: 15px;
   letter-spacing: 0.03em;
   font-family: var(--font-brand);
+  text-decoration: none;
 }
-.footer-main > div > button:hover {
+.footer-main > div > button:hover,
+.footer-main > div > a:hover {
   color: white;
 }
 .footer-bottom {
@@ -2520,7 +2558,8 @@ footer {
 [data-theme="dark"] .editorial-image span {
   background: rgba(17, 17, 19, 0.92);
 }
-[data-theme="dark"] .data-table > button span {
+[data-theme="dark"] .data-table > button span,
+[data-theme="dark"] .data-table > a span {
   color: var(--muted);
 }
 [data-theme="dark"] footer {
@@ -2562,16 +2601,20 @@ footer {
   .category-grid {
     grid-template-columns: repeat(2, 1fr);
   }
-  .category-grid button:nth-child(3n) {
+  .category-grid button:nth-child(3n),
+  .category-grid a:nth-child(3n) {
     border-right: 1px solid var(--line);
   }
-  .category-grid button:nth-child(2n) {
+  .category-grid button:nth-child(2n),
+  .category-grid a:nth-child(2n) {
     border-right: 0;
   }
-  .category-grid button:nth-child(n + 4) {
+  .category-grid button:nth-child(n + 4),
+  .category-grid a:nth-child(n + 4) {
     border-bottom: 1px solid var(--line);
   }
-  .category-grid button:nth-child(n + 5) {
+  .category-grid button:nth-child(n + 5),
+  .category-grid a:nth-child(n + 5) {
     border-bottom: 0;
   }
   .directory-layout {
@@ -2664,13 +2707,15 @@ footer {
     padding: 8px 15px 18px;
     border-top: 1px solid var(--line);
   }
-  .mobile-nav button {
+  .mobile-nav button,
+  .mobile-nav a {
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 13px 5px;
     border-bottom: 1px solid var(--soft-line);
     font-size: 15px;
+    text-decoration: none;
   }
   .hero {
     min-height: auto;
@@ -2731,12 +2776,14 @@ footer {
   .category-grid {
     grid-template-columns: 1fr;
   }
-  .category-grid button {
+  .category-grid button,
+  .category-grid a {
     border-right: 0 !important;
     border-bottom: 1px solid var(--line) !important;
     min-height: 92px;
   }
-  .category-grid button:last-child {
+  .category-grid button:last-child,
+  .category-grid a:last-child {
     border-bottom: 0 !important;
   }
   .featured-grid {
@@ -2755,7 +2802,8 @@ footer {
   .featured-primary .card-art {
     height: 170px;
   }
-  .comparison-list > button {
+  .comparison-list > button,
+  .comparison-list > a {
     grid-template-columns: 35px 1fr;
   }
   .compare-cta {
@@ -2978,7 +3026,8 @@ footer {
   .data-head {
     display: none;
   }
-  .data-table > button {
+  .data-table > button,
+  .data-table > a {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -2986,11 +3035,13 @@ footer {
     gap: 5px;
     text-align: left;
   }
-  .data-table > button strong {
+  .data-table > button strong,
+  .data-table > a strong {
     font-size: 14px;
     color: var(--ink);
   }
-  .data-table > button span {
+  .data-table > button span,
+  .data-table > a span {
     display: block;
     font-size: 11px;
     color: var(--muted);
@@ -3037,7 +3088,8 @@ footer {
     display: flex;
     overflow-x: auto;
   }
-  .guide-grid > button {
+  .guide-grid > button,
+  .guide-grid > a {
     min-width: 78%;
   }
   .article-hero {
@@ -3596,7 +3648,9 @@ body {
 }
 
 .category-grid button,
+.category-grid a,
 .guide-grid > button,
+.guide-grid > a,
 .run-panel,
 .similar-grid article,
 .article-card {
@@ -3607,7 +3661,9 @@ body {
 }
 
 .category-grid button:hover,
+.category-grid a:hover,
 .guide-grid > button:hover,
+.guide-grid > a:hover,
 .similar-grid article:hover,
 .article-card:hover {
   transform: translate3d(0, -2px, 0);
@@ -3628,7 +3684,9 @@ body {
 /* Defer off-screen layout/paint on long directory, database & editorial lists */
 .editorial-list article,
 .data-table > button,
-.comparison-list > button {
+.data-table > a,
+.comparison-list > button,
+.comparison-list > a {
   content-visibility: auto;
   contain-intrinsic-size: auto 96px;
 }
@@ -3640,7 +3698,9 @@ body {
   }
   .tool-card:hover,
   .category-grid button:hover,
+  .category-grid a:hover,
   .guide-grid > button:hover,
+  .guide-grid > a:hover,
   .similar-grid article:hover,
   .article-card:hover {
     transform: none !important;

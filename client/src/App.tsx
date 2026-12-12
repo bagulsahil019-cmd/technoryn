@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
+import { trackEvent } from "./lib/analytics";
 import { useCurrency } from "./context/CurrencyContext";
 import CurrencySelector from "./components/CurrencySelector";
 import {
@@ -31,6 +32,21 @@ import {
 import { LAPTOP_HARDWARE_METADATA } from "./lib/laptopMetadata";
 
 type Page = "home" | "laptops" | "details" | "compare" | "run" | "hardware" | "articles" | "notfound";
+
+const PAGE_PATHS: Record<Page, string> = {
+  home: "/",
+  laptops: "/laptops",
+  details: "/laptops",
+  compare: "/compare",
+  run: "/will-it-run",
+  hardware: "/hardware",
+  articles: "/explained",
+  notfound: "/404",
+};
+
+function shouldHandleClientNav(e: React.MouseEvent<HTMLAnchorElement>): boolean {
+  return !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0);
+}
 
 export type Laptop = {
   id?: string;
@@ -541,16 +557,31 @@ function Header({
   return (
     <header className="site-header">
       <div className="nav-shell">
-        <button className="brand" onClick={() => navigate("home")} aria-label="Technoryn home">
+        <a
+          className="brand"
+          href={PAGE_PATHS.home}
+          onClick={(e) => {
+            if (!shouldHandleClientNav(e)) return;
+            e.preventDefault();
+            navigate("home");
+          }}
+          aria-label="Technoryn home"
+        >
           <BrandMark animated className="brand-mark-svg" />
           <span>technoryn</span>
-        </button>
+        </a>
         <nav className="desktop-nav" aria-label="Main navigation">
           {navItems.map((item) => (
             <UnderlineButton
               key={item.page}
+              href={PAGE_PATHS[item.page]}
               active={page === item.page}
-              onClick={() => navigate(item.page)}
+              aria-current={page === item.page ? "page" : undefined}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                navigate(item.page);
+              }}
             >
               {item.label}
             </UnderlineButton>
@@ -566,15 +597,19 @@ function Header({
           >
             <Icon name={dark ? "sun" : "moon"} size={20} />
           </button>
-          <button
-            type="button"
+          <a
+            href={PAGE_PATHS.laptops}
             className={`icon-button header-search-btn ${page === "laptops" ? "active" : ""}`}
             aria-label="Browse laptops directory"
             title="Laptops directory"
-            onClick={() => navigate("laptops")}
+            onClick={(e) => {
+              if (!shouldHandleClientNav(e)) return;
+              e.preventDefault();
+              navigate("laptops");
+            }}
           >
             <Icon name="search" size={20} />
-          </button>
+          </a>
           <button
             type="button"
             className="menu-button"
@@ -592,14 +627,29 @@ function Header({
             <span>Region &amp; Currency:</span>
             <CurrencySelector align="left" />
           </div>
-          <UnderlineButton active={page === "laptops"} onClick={() => navigate("laptops")}>
+          <UnderlineButton
+            href={PAGE_PATHS.laptops}
+            active={page === "laptops"}
+            aria-current={page === "laptops" ? "page" : undefined}
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+              e.preventDefault();
+              navigate("laptops");
+            }}
+          >
             Laptops Directory
           </UnderlineButton>
           {navItems.map((item) => (
             <UnderlineButton
               key={item.page}
+              href={PAGE_PATHS[item.page]}
               active={page === item.page}
-              onClick={() => navigate(item.page)}
+              aria-current={page === item.page ? "page" : undefined}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                navigate(item.page);
+              }}
             >
               {item.label}
             </UnderlineButton>
@@ -722,11 +772,13 @@ function SectionHead({
   eyebrow,
   title,
   action,
+  actionHref,
   onAction,
 }: {
   eyebrow?: string;
   title: string;
   action?: string;
+  actionHref?: string;
   onAction?: () => void;
 }) {
   return (
@@ -735,7 +787,22 @@ function SectionHead({
         {eyebrow && <p className="eyebrow">{eyebrow}</p>}
         <h2>{title}</h2>
       </div>
-      {action && onAction && (
+      {action && actionHref && (
+        <a
+          href={actionHref}
+          className="text-link"
+          onClick={(e) => {
+            if (!shouldHandleClientNav(e) || !onAction) return;
+            e.preventDefault();
+            e.stopPropagation();
+            onAction();
+          }}
+          aria-label={action}
+        >
+          {action} <Icon name="arrow" size={16} />
+        </a>
+      )}
+      {action && !actionHref && onAction && (
         <button
           type="button"
           className="text-link"
@@ -781,9 +848,13 @@ function Home({
     []
   );
 
-  const handleSearch = (term: string) => {
+  const handleSearch = (term: string, source = "home_hero") => {
     const trimmed = term.trim();
     if (trimmed) {
+      trackEvent("laptop_search", {
+        search_term: trimmed.slice(0, 100),
+        source,
+      });
       navigate(`/laptops?q=${encodeURIComponent(trimmed)}`);
     } else {
       setPage("laptops");
@@ -842,24 +913,32 @@ function Home({
             Research verified specifications, compare devices side by side, and understand what the
             numbers mean.
           </p>
-          <SearchBox onSearch={handleSearch} />
+          <SearchBox onSearch={(term) => handleSearch(term, "home_hero")} />
           <p className="search-hint">
             Try{" "}
-            <button
-              type="button"
+            <a
+              href="/laptops?q=RTX%204060"
               className="search-hint-link"
-              onClick={() => handleSearch("RTX 4060")}
+              onClick={(e) => {
+                if (!shouldHandleClientNav(e)) return;
+                e.preventDefault();
+                handleSearch("RTX 4060", "home_hint");
+              }}
             >
               “RTX 4060 laptops”
-            </button>{" "}
+            </a>{" "}
             or{" "}
-            <button
-              type="button"
+            <a
+              href="/laptops?q=Core%20Ultra%207"
               className="search-hint-link"
-              onClick={() => handleSearch("Core Ultra 7")}
+              onClick={(e) => {
+                if (!shouldHandleClientNav(e)) return;
+                e.preventDefault();
+                handleSearch("Core Ultra 7", "home_hint");
+              }}
             >
               “Core Ultra 7”
-            </button>
+            </a>
           </p>
         </div>
       </section>
@@ -871,7 +950,16 @@ function Home({
           ["compare", "Compare", "See every difference clearly", "compare"],
           ["game", "Will It Run?", "Check game compatibility", "run"],
         ].map(([icon, title, text, target]) => (
-          <button className="tool-card" key={title} onClick={() => setPage(target as Page)}>
+          <a
+            className="tool-card"
+            key={title}
+            href={PAGE_PATHS[target as Page]}
+            onClick={(e) => {
+              if (!shouldHandleClientNav(e)) return;
+              e.preventDefault();
+              setPage(target as Page);
+            }}
+          >
             <span className="tool-icon">
               <Icon name={icon as "laptop"} size={22} />
             </span>
@@ -880,7 +968,7 @@ function Home({
               <small>{text}</small>
             </span>
             <Icon name="chevron" size={18} />
-          </button>
+          </a>
         ))}
       </section>
 
@@ -896,7 +984,15 @@ function Home({
               ["Displays", `${hardwareData.Displays.length} panel technologies`, "hardware", "display"],
               ["Storage", "PCIe 4.0 / 5.0 drives", "hardware", "storage"],
             ].map(([name, count, target, iconName], i) => (
-              <button key={name} onClick={() => setPage(target as Page)}>
+              <a
+                key={name}
+                href={PAGE_PATHS[target as Page]}
+                onClick={(e) => {
+                  if (!shouldHandleClientNav(e)) return;
+                  e.preventDefault();
+                  setPage(target as Page);
+                }}
+              >
                 <span className={`category-glyph glyph-${i + 1} flex items-center justify-center text-white`}>
                   <Icon name={iconName as any} size={20} />
                 </span>
@@ -905,7 +1001,7 @@ function Home({
                   <small>{count}</small>
                 </span>
                 <Icon name="chevron" size={18} />
-              </button>
+              </a>
             ))}
           </div>
         </section>
@@ -916,6 +1012,7 @@ function Home({
               eyebrow="Curated from the database"
               title="Noteworthy laptops"
               action="View all laptops"
+              actionHref={PAGE_PATHS.laptops}
               onAction={() => setPage("laptops")}
             />
             <div className="featured-grid">
@@ -936,26 +1033,33 @@ function Home({
                   </p>
                   <div className="card-foot">
                     <span>From {formatPrice(item.price)}</span>
-                    <button
-                      onClick={() => {
+                    <a
+                      href={`/laptops/${item.slug}`}
+                      onClick={(e) => {
+                        if (!shouldHandleClientNav(e)) return;
+                        e.preventDefault();
                         if (onSelectLaptop) onSelectLaptop(item);
                         setPage("details", item);
                       }}
                     >
                       View details <Icon name="arrow" size={16} />
-                    </button>
+                    </a>
                   </div>
                 </article>
               ))}
             </div>
             <div className="mt-8 flex justify-center">
-              <button
-                type="button"
+              <a
+                href={PAGE_PATHS.laptops}
                 className="text-link text-base px-6 py-3 rounded-lg border border-[#1a56db]/30 hover:bg-[#1a56db]/10 transition-all font-medium"
-                onClick={() => setPage("laptops")}
+                onClick={(e) => {
+                  if (!shouldHandleClientNav(e)) return;
+                  e.preventDefault();
+                  setPage("laptops");
+                }}
               >
                 View all laptops in database →
-              </button>
+              </a>
             </div>
           </div>
         </section>
@@ -965,13 +1069,22 @@ function Home({
             eyebrow="Most researched this week"
             title="Popular comparisons"
             action="Build a comparison"
+            actionHref={PAGE_PATHS.compare}
             onAction={() => setPage("compare")}
           />
           <div className="comparison-list">
             {popularComparisons.map((item, index) => (
-              <button
+              <a
                 key={item.slugs}
-                onClick={() => {
+                href={`/compare?slugs=${item.slugs}`}
+                onClick={(e) => {
+                  if (!shouldHandleClientNav(e)) return;
+                  e.preventDefault();
+                  trackEvent("compare_devices", {
+                    action: "open_popular",
+                    device_count: 2,
+                    device_slugs: item.slugs,
+                  });
                   navigate(`/compare?slugs=${item.slugs}`);
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
@@ -986,7 +1099,7 @@ function Home({
                 <span className="compare-cta">
                   Compare <Icon name="arrow" size={16} />
                 </span>
-              </button>
+              </a>
             ))}
           </div>
         </section>
@@ -996,14 +1109,23 @@ function Home({
             eyebrow="Clear answers, no jargon"
             title="Latest from Tech Explained"
             action="See all articles"
+            actionHref={PAGE_PATHS.articles}
             onAction={() => setPage("articles")}
           />
           <div className="article-grid">
             {articles.map((article) => (
               <article className="article-card" key={article.title}>
-                <button className="article-image" onClick={() => setPage("articles")}>
+                <a
+                  className="article-image"
+                  href={PAGE_PATHS.articles}
+                  onClick={(e) => {
+                    if (!shouldHandleClientNav(e)) return;
+                    e.preventDefault();
+                    setPage("articles");
+                  }}
+                >
                   <img src={article.image} alt="" />
-                </button>
+                </a>
                 <p className="eyebrow">{article.category}</p>
                 <h3>{article.title}</h3>
                 <p>{article.excerpt}</p>
@@ -1067,6 +1189,7 @@ function LaptopDirectory({
   const [page, setPageNum] = useState(urlPage);
   const [compare, setCompare] = useState<string[]>([]);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const lastTrackedSearchRef = useRef(urlQuery.trim());
 
   // Helper to synchronize state with URL search params
   const updateUrlParams = (updates: Record<string, string | number | null>) => {
@@ -1094,6 +1217,11 @@ function LaptopDirectory({
     );
   };
 
+  const latestSearchCtxRef = useRef({ brand, ramMin, gpuType, updateUrlParams });
+  useEffect(() => {
+    latestSearchCtxRef.current = { brand, ramMin, gpuType, updateUrlParams };
+  });
+
   // Keep filter state synchronized when URL query params change externally (e.g. header Search click or back/forward)
   useEffect(() => {
     setQuery(urlQuery);
@@ -1107,10 +1235,22 @@ function LaptopDirectory({
 
   // Debounced search query update to URL only when user edits the input
   useEffect(() => {
-    if (query.trim() === urlQuery.trim()) return;
+    const trimmed = query.trim();
+    if (trimmed === urlQuery.trim()) return;
     const timer = setTimeout(() => {
+      const ctx = latestSearchCtxRef.current;
       setPageNum(1);
-      updateUrlParams({ q: query.trim() || null, page: 1 });
+      ctx.updateUrlParams({ q: trimmed || null, page: 1 });
+      if (trimmed && trimmed !== lastTrackedSearchRef.current) {
+        lastTrackedSearchRef.current = trimmed;
+        trackEvent("laptop_search", {
+          search_term: trimmed.slice(0, 100),
+          source: "directory_input",
+          brand_filter: ctx.brand !== "All" ? ctx.brand : undefined,
+          ram_min: ctx.ramMin > 0 ? ctx.ramMin : undefined,
+          gpu_type: ctx.gpuType !== "all" ? ctx.gpuType : undefined,
+        });
+      }
     }, 300);
     return () => clearTimeout(timer);
   }, [query, urlQuery]);
@@ -1420,6 +1560,7 @@ function LaptopDirectory({
                     className="product-visual"
                     href={`/laptops/${item.slug}`}
                     onClick={(e) => {
+                      if (!shouldHandleClientNav(e)) return;
                       e.preventDefault();
                       if (onSelectLaptop) onSelectLaptop(item);
                       setPage("details", item);
@@ -1441,6 +1582,7 @@ function LaptopDirectory({
                       className="product-name text-left"
                       href={`/laptops/${item.slug}`}
                       onClick={(e) => {
+                        if (!shouldHandleClientNav(e)) return;
                         e.preventDefault();
                         if (onSelectLaptop) onSelectLaptop(item);
                         setPage("details", item);
@@ -1545,14 +1687,22 @@ function LaptopDirectory({
             <strong>{compare.length} selected</strong>
             <small>Choose up to 3 devices</small>
           </span>
-          <button
-            onClick={() => {
+          <a
+            href={`/compare?slugs=${compare.join(",")}`}
+            onClick={(e) => {
+              if (!shouldHandleClientNav(e)) return;
+              e.preventDefault();
+              trackEvent("compare_devices", {
+                action: "open_from_directory",
+                device_count: compare.length,
+                device_slugs: compare.join(","),
+              });
               navigate(`/compare?slugs=${compare.join(",")}`);
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
           >
             Compare now <Icon name="arrow" size={17} />
-          </button>
+          </a>
         </div>
       )}
     </main>
@@ -1655,6 +1805,21 @@ function LaptopDetails({
     error,
     refetch,
   } = useLaptopDetail(activeSlug);
+
+  const trackedDetailSlugRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!detailData || isLoading || isError) return;
+    if (trackedDetailSlugRef.current === detailData.slug) return;
+    trackedDetailSlugRef.current = detailData.slug;
+    trackEvent("view_laptop_detail", {
+      laptop_slug: detailData.slug,
+      laptop_brand: detailData.brand.name,
+      laptop_name: detailData.modelName,
+      gpu_type: detailData.specs.gpuType,
+      ram_gb: detailData.specs.ramGb,
+      price_usd: detailData.priceUsd ?? undefined,
+    });
+  }, [detailData, isLoading, isError]);
 
   const active = useMemo(() => {
     if (detailData) return adaptLaptopDetail(detailData);
@@ -1821,7 +1986,16 @@ function LaptopDetails({
         }}
       />
       <div className="breadcrumbs shell">
-        <button onClick={() => setPage("laptops")}>Laptops</button>
+        <a
+          href={PAGE_PATHS.laptops}
+          onClick={(e) => {
+            if (!shouldHandleClientNav(e)) return;
+            e.preventDefault();
+            setPage("laptops");
+          }}
+        >
+          Laptops
+        </a>
         <span>/</span>
         <span>{active.name}</span>
       </div>
@@ -1900,15 +2074,23 @@ function LaptopDetails({
                   </svg>
                 </a>
               )}
-              <button
+              <a
                 className="primary-button"
-                onClick={() => {
+                href={`/compare?slugs=${active.slug},${compareTargetSlug}`}
+                onClick={(e) => {
+                  if (!shouldHandleClientNav(e)) return;
+                  e.preventDefault();
+                  trackEvent("compare_devices", {
+                    action: "open_from_detail",
+                    device_count: 2,
+                    device_slugs: `${active.slug},${compareTargetSlug}`,
+                  });
                   navigate(`/compare?slugs=${active.slug},${compareTargetSlug}`);
                   window.scrollTo({ top: 0, behavior: "auto" });
                 }}
               >
                 Compare with others <Icon name="arrow" size={16} />
-              </button>
+              </a>
             </div>
           </div>
           <div className="verification">
@@ -2006,15 +2188,18 @@ function LaptopDetails({
                 Test whether this configuration meets system requirements for Cyberpunk, DaVinci Resolve, Docker, and 9+ professional workloads.
               </p>
             </div>
-            <button
-              onClick={() => {
+            <a
+              href={PAGE_PATHS.run}
+              onClick={(e) => {
+                if (!shouldHandleClientNav(e)) return;
+                e.preventDefault();
                 navigate("/will-it-run");
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
               className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1a56db] dark:text-[#8ab4f8] hover:underline"
             >
               Run compatibility analysis <Icon name="arrow" size={14} />
-            </button>
+            </a>
           </div>
 
           <div className="p-5 rounded-xl border border-[#e2e2e5] dark:border-[#2d2d31] bg-[#f9f9fb] dark:bg-[#1a1a1e] flex flex-col justify-between">
@@ -2025,15 +2210,23 @@ function LaptopDetails({
                 Compare {active.name} side-by-side with other laptops to inspect display matrices, memory channels, and GPU wattage.
               </p>
             </div>
-            <button
-              onClick={() => {
+            <a
+              href={`/compare?slugs=${active.slug},${compareTargetSlug}`}
+              onClick={(e) => {
+                if (!shouldHandleClientNav(e)) return;
+                e.preventDefault();
+                trackEvent("compare_devices", {
+                  action: "open_from_detail",
+                  device_count: 2,
+                  device_slugs: `${active.slug},${compareTargetSlug}`,
+                });
                 navigate(`/compare?slugs=${active.slug},${compareTargetSlug}`);
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
               className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1a56db] dark:text-[#8ab4f8] hover:underline"
             >
               Open comparison matrix <Icon name="arrow" size={14} />
-            </button>
+            </a>
           </div>
 
           <div className="p-5 rounded-xl border border-[#e2e2e5] dark:border-[#2d2d31] bg-[#f9f9fb] dark:bg-[#1a1a1e] flex flex-col justify-between">
@@ -2044,15 +2237,18 @@ function LaptopDetails({
                 Read our in-depth guides covering neural processing units (NPUs), OLED vs Mini-LED displays, and RAM sizing.
               </p>
             </div>
-            <button
-              onClick={() => {
+            <a
+              href={PAGE_PATHS.articles}
+              onClick={(e) => {
+                if (!shouldHandleClientNav(e)) return;
+                e.preventDefault();
                 navigate("/explained");
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
               className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1a56db] dark:text-[#8ab4f8] hover:underline"
             >
               Read Tech Explained <Icon name="arrow" size={14} />
-            </button>
+            </a>
           </div>
         </div>
       </section>
@@ -2061,6 +2257,7 @@ function LaptopDetails({
           eyebrow="Comparable hardware"
           title="You may also consider"
           action="Browse all laptops"
+          actionHref={PAGE_PATHS.laptops}
           onAction={() => setPage("laptops")}
         />
         <div className="similar-grid">
@@ -2074,13 +2271,16 @@ function LaptopDetails({
                 <br />
                 {item.display}
               </p>
-              <button
-                onClick={() => {
+              <a
+                href={`/laptops/${item.slug}`}
+                onClick={(e) => {
+                  if (!shouldHandleClientNav(e)) return;
+                  e.preventDefault();
                   setPage("details", item);
                 }}
               >
                 Details <Icon name="arrow" size={16} />
-              </button>
+              </a>
             </article>
           ))}
         </div>
@@ -2162,6 +2362,12 @@ function Comparison({
   const handleAddDevice = (candidateSlug: string) => {
     if (currentSlugs.includes(candidateSlug)) return;
     const nextSlugs = [...currentSlugs.slice(0, 2), candidateSlug];
+    trackEvent("compare_devices", {
+      action: "add_device",
+      added_slug: candidateSlug,
+      device_count: nextSlugs.length,
+      device_slugs: nextSlugs.join(","),
+    });
     setSearchParams({ slugs: nextSlugs.join(",") });
     setAddOpen(false);
   };
@@ -2169,6 +2375,12 @@ function Comparison({
   const handleRemoveDevice = (targetSlug: string) => {
     if (currentSlugs.length <= 1) return;
     const nextSlugs = currentSlugs.filter((s) => s !== targetSlug);
+    trackEvent("compare_devices", {
+      action: "remove_device",
+      removed_slug: targetSlug,
+      device_count: nextSlugs.length,
+      device_slugs: nextSlugs.join(","),
+    });
     setSearchParams({ slugs: nextSlugs.join(",") });
   };
 
@@ -2268,7 +2480,16 @@ function Comparison({
             <div className="compare-label-cell">
               <span>Comparing {compareItems.length} devices</span>
               <button
-                onClick={() => setHighlightDiff(!highlightDiff)}
+                onClick={() => {
+                  const next = !highlightDiff;
+                  setHighlightDiff(next);
+                  trackEvent("compare_devices", {
+                    action: "toggle_differences",
+                    highlight_enabled: next,
+                    device_count: compareItems.length,
+                    device_slugs: currentSlugs.join(","),
+                  });
+                }}
                 style={{
                   background: highlightDiff ? "#1a56db" : "transparent",
                   color: highlightDiff ? "#fff" : "inherit",
@@ -2576,7 +2797,22 @@ function WillItRun({ allLaptops }: { allLaptops?: Laptop[] }) {
               </div>
             </div>
 
-            <button className="primary-button" onClick={() => setAnalyzed(true)}>
+            <button
+              className="primary-button"
+              onClick={() => {
+                setAnalyzed(true);
+                trackEvent("will_it_run_analyze", {
+                  laptop_slug: activeLaptop.slug,
+                  laptop_brand: activeLaptop.brand,
+                  laptop_name: activeLaptop.name,
+                  workload_id: activeWorkload.id,
+                  workload_title: activeWorkload.title,
+                  workload_category: activeWorkload.category,
+                  compatibility_status: analysis.status,
+                  confidence: analysis.confidence,
+                });
+              }}
+            >
               Analyze compatibility <Icon name="arrow" size={17} />
             </button>
           </section>
@@ -2790,12 +3026,21 @@ function HardwareDatabase() {
     r.join(" ").toLowerCase().includes(query.toLowerCase())
   );
 
-  const handleRowSelect = (row: string[]) => {
+  const getRowSearchTerm = (row: string[]) => {
     const rawTerm = row[0]
       .replace(/Laptop|SO-DIMM|Anti-Glare|Liquid Retina|Dynamic|\(.*?\)/gi, "")
       .trim();
-    const searchTerm = rawTerm.split(/\s+/).slice(0, 3).join(" ");
-    navigate(`/laptops?q=${encodeURIComponent(searchTerm || row[0])}`);
+    return rawTerm.split(/\s+/).slice(0, 3).join(" ") || row[0];
+  };
+
+  const handleRowSelect = (row: string[]) => {
+    const searchTerm = getRowSearchTerm(row);
+    trackEvent("laptop_search", {
+      search_term: searchTerm.slice(0, 100),
+      source: "hardware_table",
+      hardware_category: tab,
+    });
+    navigate(`/laptops?q=${encodeURIComponent(searchTerm)}`);
     window.scrollTo({ top: 0, behavior: "auto" });
   };
 
@@ -2853,10 +3098,14 @@ function HardwareDatabase() {
             <i />
           </div>
           {rows.map((row) => (
-            <button
-              type="button"
+            <a
               key={row[0]}
-              onClick={() => handleRowSelect(row)}
+              href={`/laptops?q=${encodeURIComponent(getRowSearchTerm(row))}`}
+              onClick={(e) => {
+                if (!shouldHandleClientNav(e)) return;
+                e.preventDefault();
+                handleRowSelect(row);
+              }}
               title={`Search laptops featuring ${row[0]}`}
             >
               <strong>{row[0]}</strong>
@@ -2864,7 +3113,7 @@ function HardwareDatabase() {
               <span>{row[2]}</span>
               <span>{row[3]}</span>
               <Icon name="chevron" size={17} />
-            </button>
+            </a>
           ))}
         </div>
       ) : (
@@ -3112,15 +3361,18 @@ function TechExplained() {
                         {dev.note}
                       </span>
                     </div>
-                    <button
-                      onClick={() => {
+                    <a
+                      href={`/laptops/${dev.slug}`}
+                      onClick={(e) => {
+                        if (!shouldHandleClientNav(e)) return;
+                        e.preventDefault();
                         navigate(`/laptops/${dev.slug}`);
                         window.scrollTo({ top: 0, behavior: "smooth" });
                       }}
                       className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#1a56db] dark:text-[#8ab4f8] hover:underline"
                     >
                       View Specs & Verification <Icon name="arrow" size={13} />
-                    </button>
+                    </a>
                   </div>
                 ))}
               </div>
@@ -3266,21 +3518,38 @@ function TechExplained() {
               { title: "OLED vs mini-LED displays", desc: "Contrast, peak HDR brightness, burn-in, and battery tradeoffs.", idx: 1 },
               { title: "How much RAM do you need?", desc: "A workload-first breakdown of 16 GB, 24 GB, 32 GB, and 64 GB tiers.", idx: 2 },
               { title: "Check CPU & GPU silicon specs", desc: "Browse verified laptop processor, GPU wattage, and PCIe SSD tables.", route: "/hardware" },
-            ].map((guide, i) => (
-              <button
-                key={guide.title}
-                onClick={() =>
-                  guide.route ? navigate(guide.route) : openArticleWithTransition(guide.idx ?? 0)
-                }
-              >
-                <span>0{i + 1}</span>
-                <strong>{guide.title}</strong>
-                <p>{guide.desc}</p>
-                <i>
-                  {guide.route ? "Open reference" : "Read guide"} <Icon name="arrow" size={15} />
-                </i>
-              </button>
-            ))}
+            ].map((guide, i) =>
+              guide.route ? (
+                <a
+                  key={guide.title}
+                  href={guide.route}
+                  onClick={(e) => {
+                    if (!shouldHandleClientNav(e)) return;
+                    e.preventDefault();
+                    navigate(guide.route!);
+                  }}
+                >
+                  <span>0{i + 1}</span>
+                  <strong>{guide.title}</strong>
+                  <p>{guide.desc}</p>
+                  <i>
+                    Open reference <Icon name="arrow" size={15} />
+                  </i>
+                </a>
+              ) : (
+                <button
+                  key={guide.title}
+                  onClick={() => openArticleWithTransition(guide.idx ?? 0)}
+                >
+                  <span>0{i + 1}</span>
+                  <strong>{guide.title}</strong>
+                  <p>{guide.desc}</p>
+                  <i>
+                    Read guide <Icon name="arrow" size={15} />
+                  </i>
+                </button>
+              )
+            )}
           </div>
         </div>
       </section>
@@ -3495,14 +3764,59 @@ function Footer({ setPage }: { setPage: (page: Page) => void }) {
         </div>
         <div>
           <strong>Research</strong>
-          <button onClick={() => setPage("laptops")}>Laptops</button>
-          <button onClick={() => setPage("hardware")}>Hardware database</button>
-          <button onClick={() => setPage("compare")}>Compare</button>
+          <a
+            href={PAGE_PATHS.laptops}
+            onClick={(e) => {
+              if (!shouldHandleClientNav(e)) return;
+              e.preventDefault();
+              setPage("laptops");
+            }}
+          >
+            Laptops
+          </a>
+          <a
+            href={PAGE_PATHS.hardware}
+            onClick={(e) => {
+              if (!shouldHandleClientNav(e)) return;
+              e.preventDefault();
+              setPage("hardware");
+            }}
+          >
+            Hardware database
+          </a>
+          <a
+            href={PAGE_PATHS.compare}
+            onClick={(e) => {
+              if (!shouldHandleClientNav(e)) return;
+              e.preventDefault();
+              setPage("compare");
+            }}
+          >
+            Compare
+          </a>
         </div>
         <div>
           <strong>Tools</strong>
-          <button onClick={() => setPage("run")}>Will It Run?</button>
-          <button onClick={() => setPage("articles")}>Tech Explained</button>
+          <a
+            href={PAGE_PATHS.run}
+            onClick={(e) => {
+              if (!shouldHandleClientNav(e)) return;
+              e.preventDefault();
+              setPage("run");
+            }}
+          >
+            Will It Run?
+          </a>
+          <a
+            href={PAGE_PATHS.articles}
+            onClick={(e) => {
+              if (!shouldHandleClientNav(e)) return;
+              e.preventDefault();
+              setPage("articles");
+            }}
+          >
+            Tech Explained
+          </a>
           <button onClick={() => setActiveDoc("methodology")}>Methodology</button>
         </div>
         <div>
@@ -3619,16 +3933,19 @@ function Footer({ setPage }: { setPage: (page: Page) => void }) {
                 </a>
               )}
               {doc.cta && (
-                <button
+                <a
+                  href={PAGE_PATHS[doc.cta.page]}
                   className="primary-button"
-                  onClick={() => {
+                  onClick={(e) => {
+                    if (!shouldHandleClientNav(e)) return;
+                    e.preventDefault();
                     const target = doc.cta!.page;
                     setActiveDoc(null);
                     setPage(target);
                   }}
                 >
                   {doc.cta.label} <Icon name="arrow" size={15} />
-                </button>
+                </a>
               )}
               <button className="footer-info-dismiss" onClick={() => setActiveDoc(null)}>
                 Close
@@ -3680,21 +3997,6 @@ export default function App() {
       if (found) setSelectedLaptop(found);
     }
   }, [location.pathname]);
-
-  useEffect(() => {
-    const host = window.location.hostname;
-    if (host === "localhost" || host === "127.0.0.1") return;
-    const gtagFn = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
-    if (typeof gtagFn !== "function") return;
-    const frameId = window.requestAnimationFrame(() => {
-      gtagFn("event", "page_view", {
-        page_title: document.title,
-        page_location: window.location.href,
-        page_path: `${location.pathname}${location.search}`,
-      });
-    });
-    return () => window.cancelAnimationFrame(frameId);
-  }, [location.pathname, location.search]);
 
   const setPage = (next: Page, laptop?: Laptop) => {
     if (laptop) setSelectedLaptop(laptop);
